@@ -1,12 +1,12 @@
 export interface Pose {
-  leftArmAngle: number;      // Hombro izquierdo
-  rightArmAngle: number;     // Hombro derecho
-  leftForearmAngle: number;  // Codo izquierdo
-  rightForearmAngle: number; // Codo derecho
-  leftHandAngle: number;     // Muñeca izquierda
-  rightHandAngle: number;    // Muñeca derecha
-  headTilt: number;          // Inclinación de cabeza
-  eyebrowRaise?: number;     // Elevación de las cejas
+  leftArmAngle: number;
+  rightArmAngle: number;
+  leftForearmAngle: number;
+  rightForearmAngle: number;
+  leftHandAngle: number;
+  rightHandAngle: number;
+  headTilt: number;
+  eyebrowRaise?: number;
 }
 
 export const POSES = {
@@ -34,13 +34,13 @@ export const POSES = {
 
   // ❤️ Mano en el pecho
   corazon: {
-    leftArmAngle: -45,       // Brazo sube
-    rightArmAngle: 0,        // Brazo derecho quieto
-    leftForearmAngle: -80,   // Codo se dobla mucho
+    leftArmAngle: -45,
+    rightArmAngle: 0,
+    leftForearmAngle: -80,
     rightForearmAngle: 0,
-    leftHandAngle: 10,       // Mano se inclina hacia la cabeza
+    leftHandAngle: 10,
     rightHandAngle: 0,
-    headTilt: -5,            // Cabeza inclinada
+    headTilt: -5,
   },
 
   // 🤗 Manos cruzadas sobre el pecho
@@ -73,7 +73,7 @@ export const POSES = {
     leftForearmAngle: 0,
     rightForearmAngle: -30,
     leftHandAngle: 0,
-    rightHandAngle: 120,
+    rightHandAngle: 60,  // ✅ Antes 120°, ahora solo 15° (ajuste sutil)
     headTilt: 5,
   },
 
@@ -83,8 +83,8 @@ export const POSES = {
     rightArmAngle: -35,
     leftForearmAngle: 0,
     rightForearmAngle: -125,
-    leftHandAngle: 180,
-    rightHandAngle: 160,
+    leftHandAngle: 0,   // mano abajo abierta de 180° (ajuste sutil)
+    rightHandAngle: 150,  // mano arriba abierta de 150° (ajuste sutil)
     headTilt: 5,
   },
   
@@ -117,7 +117,7 @@ export const POSES = {
     leftForearmAngle: 0,
     rightForearmAngle: -20,
     leftHandAngle: 0,
-    rightHandAngle: -45,     // Palma hacia adelante
+    rightHandAngle: -45,
     headTilt: 0,
   },
 
@@ -132,17 +132,16 @@ export const POSES = {
     headTilt: 8,
   },
 
-  // 🖐️ Presentando / Explicando (mano curvada cerca del pecho, como en la referencia)
+  // 🖐️ Presentando / Explicando
   presenting: {
-    leftArmAngle: -22,        // Baja un poco el brazo para dar espacio lateral
+    leftArmAngle: -22,
     rightArmAngle: 0,
-    leftForearmAngle: -105,    // Abre el ángulo del codo (antes -105) para alejar la mano del pecho
+    leftForearmAngle: -105,
     rightForearmAngle: 0,
-    leftHandAngle: -10,       // Endereza la mano para que los dedos apunten hacia arriba/adentro
+    leftHandAngle: -10,
     rightHandAngle: 0,
     headTilt: 3,
   },
-
 } satisfies Record<string, Pose>;
 
 export type PoseName = keyof typeof POSES;

@@ -3,18 +3,22 @@ import { FFmpeg } from "@ffmpeg/ffmpeg";
 import ffmpegCoreUrl from "@ffmpeg/core?url";
 import ffmpegWasmUrl from "@ffmpeg/core/wasm?url";
 import fondo from "../assets/fondo.jpg";
-import { obtenerProgresoDialogo } from "../components/Dialogo";
+// 👇 IMPORTANTE: Ajusta esta ruta a donde guardaste el archivo renderVideoFrame.ts
+import { createDrawPanel } from "../utils/renderVideoFrame"; 
 
 const VIDEO_WIDTH = 720;
 const VIDEO_HEIGHT = 1280;
 const PANEL_HEIGHT = 1080;
 const PANEL_TOP = (VIDEO_HEIGHT - PANEL_HEIGHT) / 2;
-const TARGET_FPS = 24; // ⬅️ reducido de 30 a 24, suficiente para animación
+const TARGET_FPS = 24;
 const FRAME_INTERVAL = 1000 / TARGET_FPS;
 
 const fondoImage = new Image();
 fondoImage.src = fondo;
 
+// ==========================================
+// INTERFACES Y TIPOS
+// ==========================================
 interface SaveFileWritable {
   write: (data: Uint8Array) => Promise<void>;
   close: () => Promise<void>;
@@ -35,9 +39,7 @@ interface SaveFilePickerOptions {
 }
 
 interface WindowWithSavePicker extends Window {
-  showSaveFilePicker?: (
-    options: SaveFilePickerOptions,
-  ) => Promise<SaveFileHandle>;
+  showSaveFilePicker?: (options: SaveFilePickerOptions) => Promise<SaveFileHandle>;
 }
 
 interface UseVideoExportOptions {
@@ -52,8 +54,11 @@ interface UseVideoExportOptions {
   onStart: () => void | Promise<void>;
 }
 
-const wait = (ms: number) =>
-  new Promise<void>((resolve) => window.setTimeout(resolve, ms));
+// ==========================================
+// FUNCIONES AUXILIARES
+// ==========================================
+const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
+
 const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
 
 const getErrorMessage = (error: unknown) =>
@@ -74,10 +79,19 @@ const downloadMp4 = (mp4: Blob) => {
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 };
 
+// ==========================================
+// HOOK PRINCIPAL
+// ==========================================
 export const useVideoExport = ({
-  targetRef, audioRef, dialogos, durationMs, audioFile,
+  targetRef,
+  audioRef,
+  dialogos,
+  durationMs,
+  audioFile,
   backgroundImageUrl,
-  onPrepare, onPreparePlayback, onStart,
+  onPrepare,
+  onPreparePlayback,
+  onStart,
 }: UseVideoExportOptions) => {
   const ffmpegRef = useRef<FFmpeg | null>(null);
   const observerRef = useRef<MutationObserver | null>(null);
@@ -88,7 +102,8 @@ export const useVideoExport = ({
 
   const exportVideo = useCallback(async () => {
     if (isExporting) return;
-    setError(""); setStatus("");
+    setError("");
+    setStatus("");
 
     const target = targetRef.current;
     const audio = audioRef.current;
@@ -108,7 +123,10 @@ export const useVideoExport = ({
             types: [{ description: "Video MP4", accept: { "video/mp4": [".mp4"] } }],
           })
         : Promise.resolve(null);
-    } catch (e) { setError(getErrorMessage(e)); return; }
+    } catch (e) {
+      setError(getErrorMessage(e));
+      return;
+    }
 
     setIsExporting(true);
     setProgress(0);
@@ -122,9 +140,7 @@ export const useVideoExport = ({
       await fondoImage.decode();
 
       const exportBackgroundImage =
-        backgroundImageUrl && backgroundImageUrl !== fondo
-          ? new Image()
-          : fondoImage;
+        backgroundImageUrl && backgroundImageUrl !== fondo ? new Image() : fondoImage;
       if (backgroundImageUrl && backgroundImageUrl !== fondo) {
         exportBackgroundImage.src = backgroundImageUrl;
         await exportBackgroundImage.decode();
@@ -133,8 +149,12 @@ export const useVideoExport = ({
       let writable: SaveFileWritable | null = null;
       let saveError: unknown = null;
       if (saveHandle) {
-        try { writable = await saveHandle.createWritable(); }
-        catch (e) { saveError = e; setStatus("Ubicación bloqueada, se descargará al terminar."); }
+        try {
+          writable = await saveHandle.createWritable();
+        } catch (e) {
+          saveError = e;
+          setStatus("Ubicación bloqueada, se descargará al terminar.");
+        }
       }
 
       const frame = document.createElement("canvas");
@@ -149,10 +169,10 @@ export const useVideoExport = ({
       const character = target.querySelector("svg");
       if (!character) throw new Error("No se encontró el SVG.");
 
-      const characterCache: {
-        image: HTMLImageElement | null;
-        dirty: boolean;
-      } = { image: null, dirty: true };
+      const characterCache: { image: HTMLImageElement | null; dirty: boolean } = {
+        image: null,
+        dirty: true,
+      };
 
       const renderCharacterToImage = async () => {
         const characterCopy = character.cloneNode(true) as SVGSVGElement;
@@ -181,113 +201,23 @@ export const useVideoExport = ({
       observerRef.current = observer;
       observer.observe(character, { subtree: true, attributes: true, childList: true });
 
-      const drawPanel = async () => {
-        if (characterCache.dirty || !characterCache.image) {
-          await renderCharacterToImage();
-        }
-
-        context.drawImage(exportBackgroundImage, 0, 0, VIDEO_WIDTH, VIDEO_HEIGHT);
-        const characterImage = characterCache.image;
-        if (characterImage) {
-          context.drawImage(characterImage, 0, PANEL_TOP, VIDEO_WIDTH, PANEL_HEIGHT);
-        }
-
-        const dialogRoot = target.firstElementChild;
-        const bubble = dialogRoot instanceof HTMLDivElement ? dialogRoot.firstElementChild : null;
-        if (!(bubble instanceof HTMLDivElement)) return;
-
-        const bubbleBounds = bubble.getBoundingClientRect();
-        const x = (bubbleBounds.left - targetBounds.left) * scale;
-        const y = (bubbleBounds.top - targetBounds.top) * scale + PANEL_TOP;
-        const width = bubbleBounds.width * scale;
-        const height = bubbleBounds.height * scale;
-
-        const bubbleStyle = window.getComputedStyle(bubble);
-        const borderRadius = Number.parseFloat(bubbleStyle.borderRadius) * scale;
-
-        context.fillStyle = bubbleStyle.backgroundColor;
-        context.strokeStyle = bubbleStyle.borderColor;
-        context.lineWidth = Number.parseFloat(bubbleStyle.borderWidth) * scale;
-        context.shadowColor = "rgba(0, 0, 0, 0.18)";
-        context.shadowBlur = 24 * scale;
-        context.shadowOffsetY = 8 * scale;
-        context.beginPath();
-        context.roundRect(x, y, width, height, borderRadius);
-        context.fill();
-        context.stroke();
-        context.shadowColor = "transparent";
-        context.shadowBlur = 0;
-        context.shadowOffsetY = 0;
-
-        context.beginPath();
-        context.moveTo(x + width / 2 - 15 * scale, y + height - 1);
-        context.lineTo(x + width / 2 + 15 * scale, y + height - 1);
-        context.lineTo(x + width / 2, y + height + 14 * scale);
-        context.closePath();
-        context.fillStyle = bubbleStyle.backgroundColor;
-        context.fill();
-
-        const expectedProgress = obtenerProgresoDialogo(
-          dialogos, audio.currentTime * 1000, durationMs,
-        );
-        const currentDialog = dialogos[expectedProgress.dialogoIndex]?.trim() ?? "";
-        const words = currentDialog.split(/\s+/);
-
-        const lineHeight = Number.parseFloat(bubbleStyle.lineHeight) * scale;
-        const fontSize = Number.parseFloat(bubbleStyle.fontSize) * scale;
-        const padding = Number.parseFloat(bubbleStyle.paddingLeft) * scale;
-
-        context.textBaseline = "alphabetic";
-        context.font = `600 ${fontSize}px ${bubbleStyle.fontFamily}`;
-
-        const maxWidth = width - padding * 2;
-        const lines: { word: string; x: number; y: number; active: boolean }[] = [];
-        let currentLine: string[] = [];
-        let currentLineWidth = 0;
-        let lineY = y + padding + fontSize;
-        let wordIdx = 0;
-
-        const measureWord = (w: string) => {
-          context.font = `600 ${fontSize}px ${bubbleStyle.fontFamily}`;
-          return context.measureText(w).width;
-        };
-
-        for (const word of words) {
-          const wordWidth = measureWord(word + " ");
-          if (currentLineWidth + wordWidth > maxWidth && currentLine.length > 0) {
-            let lineX = x + padding;
-            for (const w of currentLine) {
-              lines.push({
-                word: w, x: lineX, y: lineY,
-                active: wordIdx === expectedProgress.palabraIndex,
-              });
-              lineX += measureWord(w + " ");
-              wordIdx++;
-            }
-            currentLine = [word];
-            currentLineWidth = wordWidth;
-            lineY += lineHeight;
-          } else {
-            currentLine.push(word);
-            currentLineWidth += wordWidth;
-          }
-        }
-        let lineX = x + padding;
-        for (const w of currentLine) {
-          lines.push({
-            word: w, x: lineX, y: lineY,
-            active: wordIdx === expectedProgress.palabraIndex,
-          });
-          lineX += measureWord(w + " ");
-          wordIdx++;
-        }
-
-        for (const line of lines) {
-          context.font = `${line.active ? 800 : 600} ${fontSize}px ${bubbleStyle.fontFamily}`;
-          context.fillStyle = line.active ? "#c2410c" : "#2C3E50";
-          context.fillText(line.word, line.x, line.y);
-        }
-      };
+      // ✅ Creamos la función drawPanel usando el módulo separado
+      const drawPanel = createDrawPanel({
+        context,
+        exportBackgroundImage,
+        characterCache,
+        renderCharacterToImage,
+        target,
+        targetBounds,
+        scale,
+        PANEL_TOP,
+        PANEL_HEIGHT,
+        VIDEO_WIDTH,
+        VIDEO_HEIGHT,
+        dialogos,
+        audio,
+        durationMs,
+      });
 
       const mimeType = [
         "video/mp4",
@@ -295,15 +225,14 @@ export const useVideoExport = ({
         "video/webm;codecs=vp8",
         "video/webm",
       ].find((type) => MediaRecorder.isTypeSupported(type));
+      
       if (!mimeType) throw new Error("Navegador no permite grabar video.");
       const recordingFileName = `recording.${mimeType.startsWith("video/mp4") ? "mp4" : "webm"}`;
       const copyVideo = recordingFileName.endsWith(".mp4");
 
       await onPrepare();
       await onPreparePlayback();
-      await new Promise<void>((resolve) =>
-        window.requestAnimationFrame(() => resolve()),
-      );
+      await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()));
 
       await drawPanel();
       stream = frame.captureStream(TARGET_FPS);
@@ -322,18 +251,12 @@ export const useVideoExport = ({
         });
         recorder?.addEventListener(
           "error",
-          (event) => {
-            reject(
-              (event as ErrorEvent).error ?? new Error("Grabación falló."),
-            );
-          },
-          { once: true },
+          (event) => reject((event as ErrorEvent).error ?? new Error("Grabación falló.")),
+          { once: true }
         );
-        recorder?.addEventListener(
-          "stop",
-          () => resolve(new Blob(chunks, { type: mimeType })),
-          { once: true },
-        );
+        recorder?.addEventListener("stop", () => resolve(new Blob(chunks, { type: mimeType })), {
+          once: true,
+        });
       });
 
       recorder.start(500);
@@ -363,9 +286,7 @@ export const useVideoExport = ({
         window.requestAnimationFrame(loop);
       });
 
-      // Ensure mouth animation stops before capturing the final frame
       audio.pause();
-      // tiny delay to let the mouthState reset via useAudioMouth's pause handler
       await new Promise((resolve) => setTimeout(resolve, 50));
       await drawPanel();
       await wait(550);
@@ -394,44 +315,30 @@ export const useVideoExport = ({
 
       setStatus("Convirtiendo a MP4...");
       const audioInputName = getAudioInputName(audioFile);
-      await ffmpeg.writeFile(
-        recordingFileName,
-        new Uint8Array(await recordingBlob.arrayBuffer()),
-      );
+      await ffmpeg.writeFile(recordingFileName, new Uint8Array(await recordingBlob.arrayBuffer()));
       await ffmpeg.writeFile(audioInputName, new Uint8Array(await audioFile.arrayBuffer()));
 
       const videoCodecArgs = copyVideo
         ? ["-c:v", "copy", "-tag:v", "avc1"]
         : [
-            "-c:v",
-            "libx264",
-            "-preset",
-            "ultrafast",
-            "-crf",
-            "24",
-            "-profile:v",
-            "high",
-            "-level:v",
-            "3.1",
-            "-tag:v",
-            "avc1",
-            "-pix_fmt",
-            "yuv420p",
+            "-c:v", "libx264", "-preset", "ultrafast", "-crf", "24", "-profile:v", "high",
+            "-level:v", "3.1", "-tag:v", "avc1", "-pix_fmt", "yuv420p",
           ];
-      const exitCode = await ffmpeg.exec([
-        "-i", recordingFileName,
-        "-i", audioInputName,
-        "-map", "0:v:0", "-map", "1:a:0",
-        ...videoCodecArgs,
-        "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-ac", "2",
-        "-t", (durationMs / 1000).toFixed(3),
-        "-brand", "mp42", "-movflags", "+faststart",
-        "-f", "mp4", "video.mp4",
-      ], Math.max(120_000, durationMs * 3));
+          
+      const exitCode = await ffmpeg.exec(
+        [
+          "-i", recordingFileName, "-i", audioInputName,
+          "-map", "0:v:0", "-map", "1:a:0",
+          ...videoCodecArgs,
+          "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-ac", "2",
+          "-t", (durationMs / 1000).toFixed(3),
+          "-brand", "mp42", "-movflags", "+faststart",
+          "-f", "mp4", "video.mp4",
+        ],
+        Math.max(120_000, durationMs * 3)
+      );
 
-      if (exitCode !== 0) {
-        throw new Error(`FFmpeg falló (código ${exitCode}).`);
-      }
+      if (exitCode !== 0) throw new Error(`FFmpeg falló (código ${exitCode}).`);
 
       const output = await ffmpeg.readFile("video.mp4");
       if (typeof output === "string" || output.byteLength < 12) {
@@ -444,20 +351,25 @@ export const useVideoExport = ({
 
       if (saveHandle && writable && !saveError) {
         setStatus(`Guardando en ${saveHandle.name}...`);
-        try { await writable.write(mp4Bytes); await writable.close(); }
-        catch (caughtError) {
+        try {
+          await writable.write(mp4Bytes);
+          await writable.close();
+        } catch (caughtError) {
           saveError = caughtError;
           try {
             await writable.abort();
           } catch (abortError) {
             saveError = new Error(
-              `${getErrorMessage(caughtError)} No se pudo cancelar la escritura: ${getErrorMessage(abortError)}`,
+              `${getErrorMessage(caughtError)} No se pudo cancelar la escritura: ${getErrorMessage(abortError)}`
             );
           }
         }
       }
-      if (!saveHandle) { setStatus("Descargando..."); downloadMp4(mp4); }
-      else if (saveError) {
+      
+      if (!saveHandle) {
+        setStatus("Descargando...");
+        downloadMp4(mp4);
+      } else if (saveError) {
         downloadMp4(mp4);
         setError(`No se pudo guardar en la ubicación elegida. Detalle: ${getErrorMessage(saveError)}`);
       } else {
@@ -466,7 +378,8 @@ export const useVideoExport = ({
       setProgress(100);
     } catch (caughtError) {
       if (caughtError instanceof DOMException && caughtError.name === "AbortError") {
-        setStatus(""); return;
+        setStatus("");
+        return;
       }
       setError(getErrorMessage(caughtError));
       setStatus("");

@@ -107,30 +107,31 @@ const Dialogo: FC<DialogoProps> = ({
   const palabras = texto.split(/\s+/).filter(Boolean);
 
   return (
-    <div
-      className={`dialogo-wrapper dialogo-wrapper--${posicion} ${!animar ? "dialogo-wrapper--no-anim" : ""}`}
-    >
-      <div className="dialogo-bubble">
-        {palabras.map((palabra, indice) => {
-          const esPalabraActiva = indice === palabraActiva;
-          return (
-            <span key={indice}>
-              <span
-                className={`dialogo-palabra ${
-                  esPalabraActiva
-                    ? `dialogo-palabra-activa ${animar ? "dialogo-palabra-animada" : ""}`
-                    : ""
-                }`.trim()}
-              >
-                {palabra}
+    <div className={`dialogo-wrapper dialogo-wrapper--${posicion}`}>
+      {/* 👇 NUEVO: wrapper interno para la animación */}
+      <div className={animar ? "dialogo-inner" : "dialogo-inner--no-anim"}>
+        <div className="dialogo-bubble">
+          {palabras.map((palabra, indice) => {
+            const esPalabraActiva = indice === palabraActiva;
+            return (
+              <span key={indice}>
+                <span
+                  className={`dialogo-palabra ${
+                    esPalabraActiva
+                      ? `dialogo-palabra-activa ${animar ? "dialogo-palabra-animada" : ""}`
+                      : ""
+                  }`.trim()}
+                >
+                  {palabra}
+                </span>
+                {indice < palabras.length - 1 ? " " : null}
               </span>
-              {indice < palabras.length - 1 ? " " : null}
-            </span>
-          );
-        })}
-        
-        {/* Punta de la burbuja */}
-        <div className={`dialogo-punta dialogo-punta--${posicion}`} />
+            );
+          })}
+          
+          {/* Punta de la burbuja */}
+          <div className={`dialogo-punta dialogo-punta--${posicion}`} />
+        </div>
       </div>
     </div>
   );

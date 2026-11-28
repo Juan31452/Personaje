@@ -171,7 +171,6 @@ const JuanSalazar: FC<JuanSalazarProps> = ({
             armAngle={effectiveLeftArmAngle}
             forearmAngle={effectiveLeftForearmAngle}
             handAngle={effectiveLeftHandAngle}
-        //    scale={1 - turn * 0.06} 
             handPose={
               gesture === "thinking" ? "pensando" :
               gesture === "waving" ? "saludando" :
@@ -185,7 +184,6 @@ const JuanSalazar: FC<JuanSalazarProps> = ({
             armAngle={effectiveRightArmAngle}
             forearmAngle={effectiveRightForearmAngle}
             handAngle={effectiveRightHandAngle}
-        //    scale={1 + turn * 0.06}
             handPose={rightHandPose}
           />
           

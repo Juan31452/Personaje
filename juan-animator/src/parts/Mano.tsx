@@ -52,26 +52,26 @@ const Mano: FC<ManoProps> = ({
               strokeLinejoin="round"
             />
             
-            {isWaving && (
-              <>
-                <path
-                  d="M 3 -13 Q 6 -10 10 -12"
-                  fill="none"
-                  stroke="#995E46"
-                  strokeWidth="1.3"
-                  strokeLinecap="round"
-                  className="wave-line-1"
-                />
-                <path
-                  d="M 16 -13 Q 20 -11 23 -14"
-                  fill="none"
-                  stroke="#995E46"
-                  strokeWidth="1.3"
-                  strokeLinecap="round"
-                  className="wave-line-2"
-                />
-              </>
-            )}
+            {isWaving && !isIzq && (
+          <>
+            <path
+              d="M 3 -13 Q 6 -10 10 -12"
+              fill="none"
+              stroke="#995E46"
+              strokeWidth="1.3"
+              strokeLinecap="round"
+              className="wave-line-1"
+            />
+            <path
+              d="M 16 -13 Q 20 -11 23 -14"
+              fill="none"
+              stroke="#995E46"
+              strokeWidth="1.3"
+              strokeLinecap="round"
+              className="wave-line-2"
+            />
+          </>
+        )}
           </g>
       )}
 

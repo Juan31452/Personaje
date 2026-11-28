@@ -48,7 +48,6 @@ export const useGesture = ({
       rightHandAngle: custom.rightHandAngle ?? base.rightHandAngle,
       headTilt: custom.headTilt ?? base.headTilt,
       eyebrowRaise: custom.eyebrowRaise ?? base.eyebrowRaise ?? 0,
-      bodyTurn: custom.bodyTurn ?? base.bodyTurn ?? 0, // 🔧 AGREGADO: Giro del cuerpo
     };
 
     const start = { ...currentPoseRef.current };
@@ -91,12 +90,7 @@ export const useGesture = ({
           target.eyebrowRaise ?? 0,
           easedProgress,
         ),
-        // 🔧 AGREGADO: Interpolación suave del giro del cuerpo
-        bodyTurn: lerp(
-          start.bodyTurn ?? 0,
-          target.bodyTurn ?? 0,
-          easedProgress,
-        ),
+      
       };
 
       currentPoseRef.current = interpolated;
