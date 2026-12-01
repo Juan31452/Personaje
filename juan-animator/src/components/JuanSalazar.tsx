@@ -99,7 +99,8 @@ const JuanSalazar: FC<JuanSalazarProps> = ({
   const handShapeDelay = (gestureTransitionDuration ?? GESTURE_TRANSITION_DURATION) * 0.65;
 
   useEffect(() => {
-    if (gesture === "waving") {
+  
+    if (gesture === "wavingLeft") {
       setRightHandPose("saludando");
       return;
     }
@@ -165,7 +166,7 @@ const JuanSalazar: FC<JuanSalazarProps> = ({
             </g>
           </g>
 
-          {/* BRAZO IZQUIERDO */}
+        {/* BRAZO IZQUIERDO */}
           <BrazoCompleto
             lado="izquierdo"
             armAngle={effectiveLeftArmAngle}
@@ -173,8 +174,9 @@ const JuanSalazar: FC<JuanSalazarProps> = ({
             handAngle={effectiveLeftHandAngle}
             handPose={
               gesture === "thinking" ? "pensando" :
-              gesture === "waving" ? "saludando" :
-              gesture === "presenting" ? "presentando" : "abierta"
+              gesture === "wavingLeft" ? "saludando" :  // ✅ Solo saluda si es wavingLeft
+              gesture === "presenting" ? "presentando" : 
+              "abierta"  // ✅ Si es wavingRight, queda abierta (reposo)
             }
           />
 
@@ -184,9 +186,13 @@ const JuanSalazar: FC<JuanSalazarProps> = ({
             armAngle={effectiveRightArmAngle}
             forearmAngle={effectiveRightForearmAngle}
             handAngle={effectiveRightHandAngle}
-            handPose={rightHandPose}
-          />
-          
+            handPose={
+              gesture === "thinking" ? "pensando" :
+              gesture === "wavingRight" ? "saludando" : // ✅ Solo saluda si es wavingRight
+              gesture === "presenting" ? "presentando" :
+              "abierta"  // ✅ Si es wavingLeft, queda abierta (reposo)
+            }
+        />
         </g>
       </g>
     </svg>

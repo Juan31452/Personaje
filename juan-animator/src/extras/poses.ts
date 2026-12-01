@@ -69,25 +69,35 @@ export const POSES = {
   // 👉 Señalar con índice derecho
   pointing: {
     leftArmAngle: 0,
-    rightArmAngle: -60,
+    rightArmAngle: -50,
     leftForearmAngle: 0,
     rightForearmAngle: -30,
     leftHandAngle: 0,
-    rightHandAngle: 60,  // ✅ Antes 120°, ahora solo 15° (ajuste sutil)
+    rightHandAngle: 70,  // ✅ Antes 120°, ahora solo 15° (ajuste sutil)
     headTilt: 5,
   },
 
-  // 👋 Saludar
-  waving: {
-    leftArmAngle: 0,
-    rightArmAngle: -35,
-    leftForearmAngle: 0,
-    rightForearmAngle: -125,
-    leftHandAngle: 0,   // mano abajo abierta de 180° (ajuste sutil)
-    rightHandAngle: 150,  // mano arriba abierta de 150° (ajuste sutil)
-    headTilt: 5,
-  },
-  
+ // 👋 SALUDAR CON LA IZQUIERDA (lado izquierdo de la pantalla)
+wavingLeft: {
+  leftArmAngle: 35,         // ✅ Brazo izquierdo ARRIBA
+  rightArmAngle: 0,         // ✅ Brazo derecho EN REPOSO
+  leftForearmAngle: 125,    // ✅ Antebrazo izquierdo DOBLADO
+  rightForearmAngle: 0,     // ✅ Antebrazo derecho EN REPOSO
+  leftHandAngle: -150,
+  rightHandAngle: 0,
+  headTilt: -5,
+},
+
+// 👋 SALUDAR CON LA DERECHA (lado derecho de la pantalla)
+wavingRight: {
+  leftArmAngle: 0,          // ✅ Brazo izquierdo EN REPOSO
+  rightArmAngle: -35,       // ✅ Brazo derecho ARRIBA
+  leftForearmAngle: 0,      // ✅ Antebrazo izquierdo EN REPOSO
+  rightForearmAngle: -125,  // ✅ Antebrazo derecho DOBLADO
+  leftHandAngle: 0,
+  rightHandAngle: 150,
+  headTilt: 5,
+},  
   // 🤷 Encoger hombros (no sé)
   shrug: {
     leftArmAngle: -20,
@@ -143,5 +153,14 @@ export const POSES = {
     headTilt: 3,
   },
 } satisfies Record<string, Pose>;
+
+// Al final de poses.ts
+export type HandPose = 
+  | "abierta" 
+  | "relajada" 
+  | "señalando" 
+  | "saludando" 
+  | "presentando" 
+  | "pensando";
 
 export type PoseName = keyof typeof POSES;

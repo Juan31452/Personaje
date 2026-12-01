@@ -2,6 +2,8 @@ import type { FC } from "react";
 import BrazoSuperior from "./BrazoSuperior";
 import Antebrazo from "./Antebrazo";
 import Mano, { type HandPose } from "./Mano";
+import ManoIzquierda from "./ManoIzquierda";
+import ManoDerecha from "./ManoDerecha";
 
 interface BrazoCompletoProps {
   lado: "izquierdo" | "derecho";
@@ -38,11 +40,11 @@ const BrazoCompleto: FC<BrazoCompletoProps> = ({
     >
       <BrazoSuperior lado={lado} angle={armAngle}>
         <Antebrazo lado={lado} angle={forearmAngle}>
-          <Mano 
-            lado={lado}
-            angle={handAngle}
-            pose={handPose}
-          />
+                 {isIzq ? (
+            <ManoIzquierda angle={handAngle} pose={handPose} />
+          ) : (
+            <ManoDerecha angle={handAngle} pose={handPose} />
+          )}
         </Antebrazo>
       </BrazoSuperior>
     </g>

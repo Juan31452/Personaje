@@ -5,9 +5,6 @@ export interface DrawPanelDeps {
   exportBackgroundImage: HTMLImageElement;
   characterCache: { image: HTMLImageElement | null; dirty: boolean };
   renderCharacterToImage: () => Promise<void>;
-  target: HTMLElement;
-  targetBounds: DOMRect;
-  scale: number;
   PANEL_TOP: number;
   PANEL_HEIGHT: number;
   VIDEO_WIDTH: number;
@@ -24,8 +21,6 @@ export const createDrawPanel = (deps: DrawPanelDeps) => {
       exportBackgroundImage,
       characterCache,
       renderCharacterToImage,
-      target,
-      scale,
       PANEL_TOP,
       PANEL_HEIGHT,
       VIDEO_WIDTH,
@@ -48,82 +43,32 @@ export const createDrawPanel = (deps: DrawPanelDeps) => {
       context.drawImage(characterImage, 0, PANEL_TOP, VIDEO_WIDTH, PANEL_HEIGHT);
     }
 
-    // Verificar que el diálogo exista en el DOM (para saber si dibujarlo)
-    const bubble = target.querySelector(".dialogo-bubble");
+    // Verificar que el diálogo exista en el DOM
+    const bubble = document.querySelector(".dialogo-bubble");
     if (!(bubble instanceof HTMLDivElement)) return;
 
-    // Detectar si el diálogo está en posición "abajo"
-    const wrapper = target.querySelector(".dialogo-wrapper");
+    const wrapper = bubble.closest(".dialogo-wrapper");
     const isBelow = wrapper?.className.includes("dialogo-wrapper--abajo") ?? false;
 
     // ============================================
-    // 2. ESTILOS DEL DIÁLOGO (ajusta aquí)
+    // 2. ESTILOS Y DIMENSIONES BASE
     // ============================================
-    const backgroundColor = "rgba(255, 255, 255, 0.92)";
-    const borderColor = "#1a1a1a";
-    const borderWidth = 4;
+    const width = 600; // Ancho fijo
+    const padding = 30;
     const borderRadius = 24;
+    const fontSize = 30;
+    const lineHeight = fontSize * 1.4; // 1.4 para un interlineado compacto y elegante
+    
+    const backgroundColor = "rgba(255, 255, 255, 0.85)";//se le agrega un poco de transparencia para suavizar el fondo
+    const borderColor = "rgba(26, 26, 26, 0.9)"; // Borde también ligeramente suave
+    const borderWidth = 3; // Un borde un poco más fino queda mejor con transparencia
     const textColor = "#000000";
     const activeColor = "#c2410c";
     const fontFamily = "system-ui, -apple-system, sans-serif";
     const fontWeight = 700;
     const activeWeight = 900;
-    const shadowColor = "rgba(0, 0, 0, 0.35)";
-
     // ============================================
-    // 3. DIMENSIONES Y POSICIÓN DE LA BURBUJA
-    // ============================================
-    const width = 600;   // Ancho fijo de la burbuja
-    const height = 180;  // Alto fijo de la burbuja
-    const x = (VIDEO_WIDTH - width) / 2; // Centrado horizontal
-    const y = isBelow ? VIDEO_HEIGHT - 150 - height : 100; // Arriba o abajo
-
-    // ============================================
-    // 4. TIPOGRAFÍA (declara fontSize ANTES de lineHeight)
-    // ============================================
-    const fontSize = 30;
-    const lineHeight = fontSize * 1.5;
-    const padding = 30;
-
-    // ============================================
-    // 5. DIBUJAR BURBUJA (fondo + borde + sombra)
-    // ============================================
-    context.fillStyle = backgroundColor;
-    context.strokeStyle = borderColor;
-    context.lineWidth = borderWidth;
-    context.shadowColor = shadowColor;
-    context.shadowBlur = 24;
-    context.shadowOffsetY = 8;
-    context.beginPath();
-    context.roundRect(x, y, width, height, borderRadius);
-    context.fill();
-    context.stroke();
-    context.shadowColor = "transparent";
-    context.shadowBlur = 0;
-    context.shadowOffsetY = 0;
-
-    // ============================================
-    // 6. DIBUJAR PUNTA DE LA BURBUJA
-    // ============================================
-    const tipSize = 18;
-    context.beginPath();
-    if (isBelow) {
-      // Punta hacia arriba (apunta al personaje que está debajo)
-      context.moveTo(x + width / 2 - tipSize, y + 2);
-      context.lineTo(x + width / 2 + tipSize, y + 2);
-      context.lineTo(x + width / 2, y - tipSize);
-    } else {
-      // Punta hacia abajo (apunta al personaje que está debajo)
-      context.moveTo(x + width / 2 - tipSize, y + height - 2);
-      context.lineTo(x + width / 2 + tipSize, y + height - 2);
-      context.lineTo(x + width / 2, y + height + tipSize);
-    }
-    context.closePath();
-    context.fillStyle = backgroundColor;
-    context.fill();
-
-    // ============================================
-    // 7. OBTENER TEXTO Y PALABRA ACTIVA
+    // 3. OBTENER TEXTO Y PALABRA ACTIVA
     // ============================================
     const expectedProgress = obtenerProgresoDialogo(
       dialogos,
@@ -132,57 +77,128 @@ export const createDrawPanel = (deps: DrawPanelDeps) => {
     );
     const currentDialog = dialogos[expectedProgress.dialogoIndex]?.trim() ?? "";
     const words = currentDialog.split(/\s+/).filter(Boolean);
+    
     if (words.length === 0) return;
 
     // ============================================
-    // 8. WORD-WRAP MANUAL
+    // 4. DRY RUN: CALCULAR ALTURA DINÁMICA
     // ============================================
     context.textBaseline = "alphabetic";
     context.font = `${fontWeight} ${fontSize}px ${fontFamily}`;
     const measureWord = (w: string) => context.measureText(w).width;
-
     const maxWidth = width - padding * 2;
+
+    let dryLineCount = 1;
+    let dryCurrentWidth = 0;
+
+    for (const word of words) {
+      const wWidth = measureWord(word + " ");
+      if (dryCurrentWidth + wWidth > maxWidth && dryCurrentWidth > 0) {
+        dryLineCount++;
+        dryCurrentWidth = wWidth; // La nueva línea empieza con esta palabra
+      } else {
+        dryCurrentWidth += wWidth;
+      }
+    }
+
+    // Limitamos a un máximo de líneas para evitar que la burbuja cubra toda la pantalla
+    const maxLines = 4; 
+    const finalLineCount = Math.min(dryLineCount, maxLines);
+    
+    // Altura dinámica: padding superior + (líneas * interlineado) + padding inferior + pequeño margen extra
+    const height = (padding * 2) + (finalLineCount * lineHeight) + 10;
+    
+    // Posición Y ajustada a la nueva altura dinámica
+    const x = (VIDEO_WIDTH - width) / 2;
+    const y = isBelow ? VIDEO_HEIGHT - 150 - height : 100;
+
+    // ============================================
+    // 5. DIBUJAR BURBUJA (con altura dinámica)
+    // ============================================
+    context.save();
+    
+    context.shadowColor = "rgba(0, 0, 0, 0.35)";
+    context.shadowBlur = 24;
+    context.shadowOffsetY = 8;
+    
+    context.beginPath();
+    context.roundRect(x, y, width, height, borderRadius);
+    context.fillStyle = backgroundColor;
+    context.fill();
+    
+    // Limpiar sombra para el borde (se ve más nítido)
+    context.shadowColor = "transparent";
+    context.shadowBlur = 0;
+    context.shadowOffsetY = 0;
+    
+    context.strokeStyle = borderColor;
+    context.lineWidth = borderWidth;
+    context.stroke();
+
+    // ============================================
+    // 6. DIBUJAR PUNTA DE LA BURBUJA (con borde)
+    // ============================================
+    const tipSize = 18;
+    context.beginPath();
+    if (isBelow) {
+      // Punta hacia arriba (solapa 2px para evitar grietas)
+      context.moveTo(x + width / 2 - tipSize, y + 2);
+      context.lineTo(x + width / 2 + tipSize, y + 2);
+      context.lineTo(x + width / 2, y - tipSize);
+    } else {
+      // Punta hacia abajo
+      context.moveTo(x + width / 2 - tipSize, y + height - 2);
+      context.lineTo(x + width / 2 + tipSize, y + height - 2);
+      context.lineTo(x + width / 2, y + height + tipSize);
+    }
+    context.closePath();
+    context.fillStyle = backgroundColor;
+    context.fill();
+    context.stroke(); // Borde en la punta
+
+    // ============================================
+    // 7. WORD-WRAP REAL Y DIBUJO DE TEXTO
+    // ============================================
     const lines: { word: string; x: number; y: number; active: boolean }[] = [];
-    let currentLine: string[] = [];
+    let currentLineWords: string[] = [];
     let currentLineWidth = 0;
     let wordIdx = 0;
+    let currentLineY = y + padding + fontSize;
 
     const flushLine = () => {
       let lineX = x + padding;
-      for (const w of currentLine) {
+      for (const w of currentLineWords) {
         lines.push({
           word: w,
           x: lineX,
-          y: lineY,
+          y: currentLineY,
           active: wordIdx === expectedProgress.palabraIndex,
         });
         lineX += measureWord(w + " ");
         wordIdx++;
       }
-      currentLine = [];
+      currentLineWords = [];
       currentLineWidth = 0;
     };
 
-    let lineY = y + padding + fontSize;
-
     for (const word of words) {
       const wordWidth = measureWord(word + " ");
-      if (currentLineWidth + wordWidth > maxWidth && currentLine.length > 0) {
+      if (currentLineWidth + wordWidth > maxWidth && currentLineWords.length > 0) {
         flushLine();
-        lineY += lineHeight;
+        currentLineY += lineHeight;
       }
-      currentLine.push(word);
+      currentLineWords.push(word);
       currentLineWidth += wordWidth;
     }
-    flushLine();
+    flushLine(); // Dibujar la última línea
 
-    // ============================================
-    // 9. DIBUJAR TEXTO PALABRA POR PALABRA
-    // ============================================
+    // Renderizar palabra por palabra
     for (const line of lines) {
       context.font = `${line.active ? activeWeight : fontWeight} ${fontSize}px ${fontFamily}`;
       context.fillStyle = line.active ? activeColor : textColor;
       context.fillText(line.word, line.x, line.y);
     }
+
+    context.restore();
   };
 };
