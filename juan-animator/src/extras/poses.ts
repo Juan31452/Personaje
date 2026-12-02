@@ -22,15 +22,15 @@ export const POSES = {
   },
 
   // 🤔 Pensando (mano debajo de la boca)
-  thinking: {
-    leftArmAngle: -50,
-    rightArmAngle: 0,
-    leftForearmAngle: -127,
-    rightForearmAngle: 0,
-    leftHandAngle: 0,
-    rightHandAngle: 0,
-    headTilt: -5,
-  },
+thinking: {
+  leftArmAngle: -50,
+  rightArmAngle: 0,
+  leftForearmAngle: -127,
+  rightForearmAngle: 0,
+  leftHandAngle: 30, 
+  rightHandAngle: 0,
+  headTilt: -5,
+},
 
   // ❤️ Mano en el pecho
   corazon: {
@@ -73,7 +73,7 @@ export const POSES = {
     leftForearmAngle: 0,
     rightForearmAngle: -30,
     leftHandAngle: 0,
-    rightHandAngle: 70,  // ✅ Antes 120°, ahora solo 15° (ajuste sutil)
+    rightHandAngle: 70,  
     headTilt: 5,
   },
 
@@ -83,7 +83,7 @@ wavingLeft: {
   rightArmAngle: 0,         // ✅ Brazo derecho EN REPOSO
   leftForearmAngle: 125,    // ✅ Antebrazo izquierdo DOBLADO
   rightForearmAngle: 0,     // ✅ Antebrazo derecho EN REPOSO
-  leftHandAngle: -150,
+  leftHandAngle: -150,      // ✅ Mano izquierda SALUDANDO (dedos arriba, pulgar hacia adentro)
   rightHandAngle: 0,
   headTilt: -5,
 },
@@ -95,7 +95,7 @@ wavingRight: {
   leftForearmAngle: 0,      // ✅ Antebrazo izquierdo EN REPOSO
   rightForearmAngle: -125,  // ✅ Antebrazo derecho DOBLADO
   leftHandAngle: 0,
-  rightHandAngle: 150,
+  rightHandAngle: 150,      // ✅ Mano derecha SALUDANDO (dedos arriba, pulgar hacia adentro)
   headTilt: 5,
 },  
   // 🤷 Encoger hombros (no sé)

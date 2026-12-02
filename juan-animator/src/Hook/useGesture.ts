@@ -2,23 +2,17 @@ import { useState, useEffect, useRef } from "react";
 import { POSES, type PoseName, type Pose } from "../extras/poses";
 
 interface UseGestureOptions {
-  /** Nombre del gesto predefinido */
   pose?: PoseName;
-  /** Ángulos personalizados (sobrescriben el gesto) */
   custom?: Partial<Pose>;
-  /** Duración de la transición en ms */
   transitionDuration?: number;
-  /** Si la animación está activa */
   active?: boolean;
 }
 
 export const GESTURE_TRANSITION_DURATION = 1500;
-
 const EMPTY_CUSTOM: Partial<Pose> = {};
 
 /**
- * Hook que aplica un gesto con animación suave.
- * Interpola los ángulos y el giro del cuerpo desde la pose actual hasta la pose destino.
+ * Hook que aplica un gesto con animación suave y cadena cinemática natural.
  */
 export const useGesture = ({
   pose = "idle",
@@ -59,38 +53,50 @@ export const useGesture = ({
       return;
     }
 
-    // Easing suave (cubic ease-in-out)
     const easeInOutCubic = (t: number): number => {
-      return t < 0.5
-        ? 4 * t * t * t
-        : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     };
 
-    // Interpolación lineal
     const lerp = (a: number, b: number, t: number): number => {
       return a + (b - a) * t;
     };
+
+    // 🌟 NUEVO: Función para desfasar (stagger) el progreso de articulaciones
+    // delay: 0 = empieza inmediatamente, 0.2 = empieza cuando la animación va al 20%
+    const getStaggeredProgress = (progress: number, delay: number): number => {
+      if (progress <= delay) return 0;
+      // Re-escalar el progreso restante para que termine en 1
+      return (progress - delay) / (1 - delay);
+    };
+
+    // ... (dentro de la función animate del hook useGesture)
 
     const animate = (timestamp: number) => {
       if (!startTimeRef.current) startTimeRef.current = timestamp;
       const elapsed = timestamp - startTimeRef.current;
       const progress = Math.min(elapsed / transitionDuration, 1);
-      const easedProgress = easeInOutCubic(progress);
+      
+      // Brazo y antebrazo se mueven con normalidad
+      const pArm = easeInOutCubic(getStaggeredProgress(progress, 0));
+      const pForearm = easeInOutCubic(getStaggeredProgress(progress, 0.15));
+      
+      // 👈 CAMBIO CLAVE: La mano espera hasta que la animación va al 65%
+      const pHand = easeInOutCubic(getStaggeredProgress(progress, 0.65)); 
+      
+      const pHead = easeInOutCubic(getStaggeredProgress(progress, 0.1));
 
       const interpolated: Pose = {
-        leftArmAngle: lerp(start.leftArmAngle, target.leftArmAngle, easedProgress),
-        rightArmAngle: lerp(start.rightArmAngle, target.rightArmAngle, easedProgress),
-        leftForearmAngle: lerp(start.leftForearmAngle, target.leftForearmAngle, easedProgress),
-        rightForearmAngle: lerp(start.rightForearmAngle, target.rightForearmAngle, easedProgress),
-        leftHandAngle: lerp(start.leftHandAngle, target.leftHandAngle, easedProgress),
-        rightHandAngle: lerp(start.rightHandAngle, target.rightHandAngle, easedProgress),
-        headTilt: lerp(start.headTilt, target.headTilt, easedProgress),
-        eyebrowRaise: lerp(
-          start.eyebrowRaise ?? 0,
-          target.eyebrowRaise ?? 0,
-          easedProgress,
-        ),
-      
+        leftArmAngle: lerp(start.leftArmAngle, target.leftArmAngle, pArm),
+        rightArmAngle: lerp(start.rightArmAngle, target.rightArmAngle, pArm),
+        leftForearmAngle: lerp(start.leftForearmAngle, target.leftForearmAngle, pForearm),
+        rightForearmAngle: lerp(start.rightForearmAngle, target.rightForearmAngle, pForearm),
+        
+        // La mano usa pHand (con el retraso del 65%)
+        leftHandAngle: lerp(start.leftHandAngle, target.leftHandAngle, pHand),
+        rightHandAngle: lerp(start.rightHandAngle, target.rightHandAngle, pHand),
+        
+        headTilt: lerp(start.headTilt, target.headTilt, pHead),
+        eyebrowRaise: lerp(start.eyebrowRaise ?? 0, target.eyebrowRaise ?? 0, pHead),
       };
 
       currentPoseRef.current = interpolated;
@@ -100,7 +106,6 @@ export const useGesture = ({
         animationRef.current = requestAnimationFrame(animate);
       }
     };
-
     animationRef.current = requestAnimationFrame(animate);
 
     return () => {

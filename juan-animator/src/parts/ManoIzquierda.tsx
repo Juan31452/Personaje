@@ -8,16 +8,31 @@ interface ManoIzquierdaProps {
 
 const ManoIzquierda: FC<ManoIzquierdaProps> = ({ angle = 0, pose = "abierta" }) => {
   const isWaving = pose === "saludando";
-  const isThinking = pose === "pensando";
+  const isThinking = pose === "pensando"; 
+  
+  // ✅ NUEVA VARIABLE: Controla cuándo aplicar la transformación de "pensando"
+  // Solo se activa si el ángulo ya avanzó significativamente (> 45°)
+  const shouldApplyThinkingTransform = isThinking && Math.abs(angle) > 45;
+  
   const isOpen = pose === "abierta" || isWaving || isThinking;
 
-  // ✅ MATEMÁTICA CORREGIDA: 
-  // X=1.25 asegura que el pulgar (que está en X negativo en el path) 
-  // se invierta con el scale(-0.8) del padre y quede apuntando a la DERECHA (hacia adentro).
-  const openHandTransform = isWaving || isThinking
-    ? "translate(-12, 0) scale(1.25, 1.25)"    // 👋🤔 Dedos arriba, pulgar hacia adentro
-    : "translate(-12, 0) scale(1.25, -1.25)";  // 🧍 Dedos abajo (gravedad), pulgar hacia adentro
+  // ✅ TU SWITCH INTACTO, pero usa shouldApplyThinkingTransform
+  const getOpenHandTransform = () => {
+    switch (pose) {
+      case "pensando":
+        // Solo aplica la transformación si el ángulo ya avanzó
+        return shouldApplyThinkingTransform 
+          ? "translate(-15, -5) scale(1.25)" 
+          : "translate(-10, 5) scale(1.25, -1.25)"; // Reposo mientras sube
+      case "saludando":
+        return "translate(-10, 5) scale(1.25, 1.25)";
+      case "abierta":
+      default:
+        return "translate(-10, 5) scale(1.25, -1.25)";
+    }
+  };
 
+  const openHandTransform = getOpenHandTransform();
   const handOpenPath =
     "M -4 -1 Q -9 -3 -7 -8 L -3 -18 Q -1 -22 3 -19 L 2 -10 " +
     "L 1 -28 Q 1 -33 5 -34 Q 9 -34 10 -29 L 10 -12 " +
@@ -72,6 +87,8 @@ const ManoIzquierda: FC<ManoIzquierdaProps> = ({ angle = 0, pose = "abierta" }) 
       )}
     </g>
   );
+  
 };
+
 
 export default ManoIzquierda;

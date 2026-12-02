@@ -1,13 +1,10 @@
-import { useEffect, useState, type FC } from "react";
+import type { FC } from "react";
 import fondo from "../assets/fondo.jpg";
 import { useBlink } from "../Hook/useBlink";
 import { useCamera } from "../Hook/useCamera";
 import { useArmGesture } from "../Hook/useArmGesture";
 import { useHeadTilt } from "../Hook/useHeadTilt";
-import {
-  GESTURE_TRANSITION_DURATION,
-  useGesture,
-} from "../Hook/useGesture";
+import { useGesture } from "../Hook/useGesture";
 import type { HeadMovementName } from "../extras/headMovements";
 import type { Pose, PoseName } from "../extras/poses";
 import type { CameraView, CameraViewName } from "./camera";
@@ -95,22 +92,6 @@ const JuanSalazar: FC<JuanSalazarProps> = ({
   const effectiveRightHandAngle = rightHandAngle ?? gestureAngles.rightHandAngle;
   const effectiveHeadTilt = (headTilt ?? gestureAngles.headTilt) + headMovementFrame.rotation;
 
-  const [rightHandPose, setRightHandPose] = useState<"abierta" | "señalando" | "saludando" | "presentando">("abierta");
-  const handShapeDelay = (gestureTransitionDuration ?? GESTURE_TRANSITION_DURATION) * 0.65;
-
-  useEffect(() => {
-  
-    if (gesture === "wavingLeft") {
-      setRightHandPose("saludando");
-      return;
-    }
-    const timer = window.setTimeout(
-      () => setRightHandPose(gesture === "pointing" ? "señalando" : "abierta"),
-      handShapeDelay
-    );
-    return () => window.clearTimeout(timer);
-  }, [gesture, handShapeDelay]);
-
   return (
     <svg
       viewBox="0 0 600 900"
@@ -188,6 +169,7 @@ const JuanSalazar: FC<JuanSalazarProps> = ({
             handAngle={effectiveRightHandAngle}
             handPose={
               gesture === "thinking" ? "pensando" :
+              gesture === "pointing" ? "señalando" :
               gesture === "wavingRight" ? "saludando" : // ✅ Solo saluda si es wavingRight
               gesture === "presenting" ? "presentando" :
               "abierta"  // ✅ Si es wavingLeft, queda abierta (reposo)

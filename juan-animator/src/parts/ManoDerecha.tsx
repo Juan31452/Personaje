@@ -9,16 +9,34 @@ interface ManoDerechaProps {
 const ManoDerecha: FC<ManoDerechaProps> = ({ angle = 0, pose = "abierta" }) => {
   const isWaving = pose === "saludando";
   const isThinking = pose === "pensando";
-  const isOpen = pose === "abierta" || isWaving || isThinking;
+  const ispointing = pose === "señalando";
+  
+  
+  
+  // Solo se activa si el ángulo ya avanzó significativamente (> 30°)
+  const PointingTransform = ispointing && Math.abs(angle) > 30;
+  
+  const isOpen = pose === "abierta" || isWaving || isThinking || (ispointing && !PointingTransform);
+  
+  // ✅ Transform independiente para cada pose
+  const getOpenHandTransform = () => {
+    switch (pose) {
+      case "señalando":
+        // Solo aplica la transformación si el ángulo ya avanzó
+        return PointingTransform 
+          ? "translate(-12, 0) scale(1.25, 1.25)" // Dedos hacia arriba (señalando)
+          : "translate(-12, 0) scale(1.25, -1.25)"; // Reposo mientras sube
+      case "saludando":
+        return "translate(-12, 0) scale(1.25, 1.25)"; // Dedos hacia arriba (saludo)
+      case "pensando":
+        return "translate(-12, 0) scale(1.25, -1.25)"; // Dedos hacia abajo (reposo) 
+      case "abierta":
+      default:
+        return "translate(-12, 0) scale(1.25, -1.25)"; // Reposo normal
+    }
+  };
 
-  // ✅ MATEMÁTICA CORREGIDA:
-  // El padre NO está espejado (scale 0.8, 0.8). 
-  // El pulgar está en X negativo en el path, así que con scale X positivo (1.25) 
-  // se mantiene en X negativo (izquierda = hacia adentro).
-  const openHandTransform = isWaving || isThinking
-    ? "translate(-12, 0) scale(1.25, 1.25)"    // 👋🤔 Dedos arriba, pulgar hacia adentro
-    : "translate(-12, 0) scale(1.25, -1.25)";  // 🧍 Dedos abajo (gravedad), pulgar hacia adentro
-
+  const openHandTransform = getOpenHandTransform();
   const handOpenPath =
     "M -4 -1 Q -9 -3 -7 -8 L -3 -18 Q -1 -22 3 -19 L 2 -10 " +
     "L 1 -28 Q 1 -33 5 -34 Q 9 -34 10 -29 L 10 -12 " +
@@ -36,7 +54,7 @@ const ManoDerecha: FC<ManoDerechaProps> = ({ angle = 0, pose = "abierta" }) => {
     "Q 25 8 16 9 L 5 8 Q -1 7 -4 -1 Z";
 
   return (
-    <g id="mano-derecha" transform={`translate(300, 412) rotate(${angle}) scale(0.8, 0.8)`}>
+    <g id="mano-derecha" transform={`translate(300,412) rotate(${angle}) scale(0.8, 0.8)`}>
       {isOpen && (
         <g transform={openHandTransform}>
           <path
@@ -55,7 +73,7 @@ const ManoDerecha: FC<ManoDerechaProps> = ({ angle = 0, pose = "abierta" }) => {
         </g>
       )}
 
-      {pose === "señalando" && (
+      {PointingTransform && (
         <g transform="scale(1.6) translate(5, -12)">
           <path d="M 10 2 L 22 1 Q 38 1 38 5 Q 38 9 33 9 L 12 10 Z" fill="#C98765" stroke="#995E46" strokeWidth="1.5" strokeLinejoin="round" />
           <path d="M -2 2 Q 8 -1 15 3 Q 20 8 18 16 Q 15 23 5 23 L -3 20 Q -7 12 -2 2 Z" fill="#C98765" stroke="#995E46" strokeWidth="2" strokeLinejoin="round" />
@@ -70,6 +88,8 @@ const ManoDerecha: FC<ManoDerechaProps> = ({ angle = 0, pose = "abierta" }) => {
           <path d="M 2 5 Q -8 3 -10 10 Q -12 17 -5 19 Q 2 19 4 12" fill="#C98765" stroke="#995E46" strokeWidth="1.4" strokeLinecap="round" />
         </g>
       )}
+      
+      
     </g>
   );
 };
