@@ -7,6 +7,10 @@ export interface Pose {
   rightHandAngle: number;
   headTilt: number;
   eyebrowRaise?: number;
+  handScale?: number;       // Ej: 1.15 (15% más grande = parece más cerca de la cámara)
+  handOffsetX?: number;     // Desplazamiento horizontal relativo (ej: 15 para separar del centro)
+  handOffsetY?: number;     // Desplazamiento vertical relativo
+  smileAmount?: number; // 👈 NUEVO: 0 = neutral, 1 = sonrisa completa
 }
 
 export const POSES = {
@@ -109,18 +113,20 @@ wavingRight: {
     headTilt: 0,
   },
 
-  // 🙌 Explicar con ambas manos
+  // 🙌 Explicar con ambas manos (brazos abiertos, palmas hacia arriba)
   explaining: {
-    leftArmAngle: -25,
-    rightArmAngle: 25,
-    leftForearmAngle: -30,
-    rightForearmAngle: 30,
-    leftHandAngle: 15,
-    rightHandAngle: -15,
+    leftArmAngle: 30,
+    rightArmAngle: -30,
+    rightForearmAngle: 50,
+    leftForearmAngle: -50,
+    leftHandAngle: -9,
+    rightHandAngle: 9,
     headTilt: 0,
+    handScale: 1.0,  // ✅ Manos un poco más grandes (parecen más cerca de la cámara)
+    handOffsetX: 10,// ✅ Desplazamiento horizontal de las manos
+    handOffsetY: 5,// ✅ Desplazamiento vertical de las manos
   },
-
-  // ✋ Detener / "espera"
+    // ✋ Detener / "espera"
   stop: {
     leftArmAngle: 0,
     rightArmAngle: -40,
@@ -152,6 +158,20 @@ wavingRight: {
     rightHandAngle: 0,
     headTilt: 3,
   },
+
+ // 😊 Sonreír
+  sonreir: {
+    leftArmAngle: 0,
+    rightArmAngle: 0,
+    leftForearmAngle: 0,
+    rightForearmAngle: 0,
+    leftHandAngle: 0,
+    rightHandAngle: 0,
+    headTilt: -3,
+    eyebrowRaise: 6,
+    smileAmount: 1, // 😊 Sonrisa completa
+  },
+
 } satisfies Record<string, Pose>;
 
 // Al final de poses.ts
@@ -161,6 +181,8 @@ export type HandPose =
   | "señalando" 
   | "saludando" 
   | "presentando" 
-  | "pensando";
+  | "pensando"
+  | "explicando"
+  | "sonriendo"; // Agregado "sonriendo" como pose de mano
 
 export type PoseName = keyof typeof POSES;

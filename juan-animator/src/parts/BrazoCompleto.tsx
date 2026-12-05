@@ -1,7 +1,7 @@
 import type { FC } from "react";
+import type { HandPose } from "../extras/poses";
 import BrazoSuperior from "./BrazoSuperior";
 import Antebrazo from "./Antebrazo";
-import Mano, { type HandPose } from "./Mano";
 import ManoIzquierda from "./ManoIzquierda";
 import ManoDerecha from "./ManoDerecha";
 
@@ -10,9 +10,14 @@ interface BrazoCompletoProps {
   armAngle?: number;        // Hombro
   forearmAngle?: number;    // Codo
   handAngle?: number;       // Muñeca
-  scale?: number;           // Escala de profundidad
+  scale?: number;           // Escala de profundidad (general del brazo)
   translateY?: number;      // Traslación vertical de profundidad
   handPose?: HandPose;      // Posición de la mano
+  
+  // ✅ NUEVAS PROPIEDADES para la proyección de la mano
+  handScale?: number;
+  handOffsetX?: number;
+  handOffsetY?: number;
 }
 
 const BrazoCompleto: FC<BrazoCompletoProps> = ({
@@ -23,6 +28,9 @@ const BrazoCompleto: FC<BrazoCompletoProps> = ({
   scale = 1,
   translateY = 0,
   handPose = "relajada",
+  handScale = 1,
+  handOffsetX = 0,
+  handOffsetY = 0,
 }) => {
   const isIzq = lado === "izquierdo";
   
@@ -40,10 +48,22 @@ const BrazoCompleto: FC<BrazoCompletoProps> = ({
     >
       <BrazoSuperior lado={lado} angle={armAngle}>
         <Antebrazo lado={lado} angle={forearmAngle}>
-                 {isIzq ? (
-            <ManoIzquierda angle={handAngle} pose={handPose} />
+          {isIzq ? (
+            <ManoIzquierda 
+              angle={handAngle} 
+              pose={handPose} 
+              scale={handScale}      // ✅ Recibido como 'scale' en la mano
+              offsetX={handOffsetX}  // ✅ Recibido como 'offsetX' en la mano
+              offsetY={handOffsetY}  // ✅ Recibido como 'offsetY' en la mano
+            />
           ) : (
-            <ManoDerecha angle={handAngle} pose={handPose} />
+            <ManoDerecha 
+              angle={handAngle} 
+              pose={handPose} 
+              scale={handScale}
+              offsetX={handOffsetX}
+              offsetY={handOffsetY}
+            />
           )}
         </Antebrazo>
       </BrazoSuperior>

@@ -136,13 +136,15 @@ const JuanSalazar: FC<JuanSalazarProps> = ({
             <g
               className="head-group" /* 👈 Clase para el transform-origin */
               style={{
-      //          transform: `translate(${turn * -8}px, ${headMovementFrame.verticalOffset}px) rotate(${effectiveHeadTilt}deg)`,
+                transform: `translate(0px, ${headMovementFrame.verticalOffset}px) rotate(${effectiveHeadTilt}deg)`,
+                transformOrigin: "200px 100px", // 👈 Ajusta al centro de tu cabeza
               }}
             >
               <Cabeza
                 isBlinking={isBlinking}
                 mouthState={mouthState}
                 eyebrowRaise={gestureAngles.eyebrowRaise ?? 0}
+                smileAmount={gestureAngles.smileAmount ?? 0}
               />
             </g>
           </g>
@@ -159,6 +161,9 @@ const JuanSalazar: FC<JuanSalazarProps> = ({
               gesture === "presenting" ? "presentando" : 
               "abierta"  // ✅ Si es wavingRight, queda abierta (reposo)
             }
+            handScale={gestureAngles.handScale ?? 1}
+            handOffsetX={gestureAngles.handOffsetX ?? 0}
+            handOffsetY={gestureAngles.handOffsetY ?? 0}
           />
 
           {/* BRAZO DERECHO */}
@@ -174,7 +179,10 @@ const JuanSalazar: FC<JuanSalazarProps> = ({
               gesture === "presenting" ? "presentando" :
               "abierta"  // ✅ Si es wavingLeft, queda abierta (reposo)
             }
-        />
+            handScale={gestureAngles.handScale ?? 1}
+            handOffsetX={gestureAngles.handOffsetX ?? 0}
+            handOffsetY={gestureAngles.handOffsetY ?? 0}
+          />
         </g>
       </g>
     </svg>

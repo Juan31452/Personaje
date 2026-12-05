@@ -42,6 +42,10 @@ export const useGesture = ({
       rightHandAngle: custom.rightHandAngle ?? base.rightHandAngle,
       headTilt: custom.headTilt ?? base.headTilt,
       eyebrowRaise: custom.eyebrowRaise ?? base.eyebrowRaise ?? 0,
+      handScale: custom.handScale ?? base.handScale ?? 1,
+      handOffsetX: custom.handOffsetX ?? base.handOffsetX ?? 0,
+      handOffsetY: custom.handOffsetY ?? base.handOffsetY ?? 0,
+      
     };
 
     const start = { ...currentPoseRef.current };
@@ -97,6 +101,9 @@ export const useGesture = ({
         
         headTilt: lerp(start.headTilt, target.headTilt, pHead),
         eyebrowRaise: lerp(start.eyebrowRaise ?? 0, target.eyebrowRaise ?? 0, pHead),
+        handScale: lerp(start.handScale ?? 1, target.handScale ?? 1, pHand),
+        handOffsetX: lerp(start.handOffsetX ?? 0, target.handOffsetX ?? 0, pHand),
+        handOffsetY: lerp(start.handOffsetY ?? 0, target.handOffsetY ?? 0, pHand),
       };
 
       currentPoseRef.current = interpolated;

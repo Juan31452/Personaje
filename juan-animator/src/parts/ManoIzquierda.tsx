@@ -4,12 +4,16 @@ import type { HandPose } from "../extras/poses";
 interface ManoIzquierdaProps {
   angle?: number;
   pose?: HandPose;
+  scale?: number;
+  offsetX?: number;
+  offsetY?: number;
 }
 
-const ManoIzquierda: FC<ManoIzquierdaProps> = ({ angle = 0, pose = "abierta" }) => {
+const ManoIzquierda: FC<ManoIzquierdaProps> = ({ angle = 0, pose = "abierta", scale = 1, offsetX = 0, offsetY = 0 }) => {
   const isWaving = pose === "saludando";
   const isThinking = pose === "pensando"; 
-  
+  const isExplaining = pose === "explicando";
+
   // ✅ NUEVA VARIABLE: Controla cuándo aplicar la transformación de "pensando"
   // Solo se activa si el ángulo ya avanzó significativamente (> 45°)
   const shouldApplyThinkingTransform = isThinking && Math.abs(angle) > 45;
@@ -26,6 +30,8 @@ const ManoIzquierda: FC<ManoIzquierdaProps> = ({ angle = 0, pose = "abierta" }) 
           : "translate(-10, 5) scale(1.25, -1.25)"; // Reposo mientras sube
       case "saludando":
         return "translate(-10, 5) scale(1.25, 1.25)";
+      case "explicando":
+        return "translate(-10, 5) scale(1.25, -1.25)"; 
       case "abierta":
       default:
         return "translate(-10, 5) scale(1.25, -1.25)";
@@ -50,7 +56,7 @@ const ManoIzquierda: FC<ManoIzquierdaProps> = ({ angle = 0, pose = "abierta" }) 
     "Q 25 8 16 9 L 5 8 Q -1 7 -4 -1 Z";
 
   return (
-    <g id="mano-izquierda" transform={`translate(100, 412) rotate(${angle}) scale(-0.8, 0.8)`}>
+    <g id="mano-izquierda" transform={`translate(${100 + offsetX}, ${412 + offsetY}) rotate(${angle}) scale(${-0.8 * scale}, ${0.8 * scale})`}>
       {isOpen && (
         <g transform={openHandTransform}>
           <path

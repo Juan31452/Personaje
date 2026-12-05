@@ -4,12 +4,14 @@ interface CabezaProps {
   isBlinking?: boolean;
   mouthState?: number;
   eyebrowRaise?: number;
+  smileAmount?: number;
 }
 
 const Cabeza: FC<CabezaProps> = ({
   isBlinking = false,
   mouthState = 0,
   eyebrowRaise = 0,
+  smileAmount = 0,
 }) => {
   return (
     <g id="cabeza">
@@ -53,9 +55,18 @@ const Cabeza: FC<CabezaProps> = ({
 
       {/* Boca sincronizada con el diálogo */}
       <g id="boca">
-        {mouthState === 0 && (
-          <path d="M178 215 Q200 228 222 215" stroke="#6D2929" strokeWidth="6" strokeLinecap="round" fill="none" />
-        )}
+      {mouthState === 0 && (
+      <g>
+       {/* Sonrisa */}
+       <path d="M183 216 Q200 224 217 216 L215 222 Q200 226 185 222 Z"
+        fill="#6D2929" stroke="#6D2929" strokeWidth="3" strokeLinecap="round"/>
+
+       {/* Dentadura */}
+       {/* Dentadura superior */}
+        <path
+          d=" M183 214 Q200 221 217 214 L214 219 Q200 223 186 219 Z" fill="#FFFFFF" />
+      </g>
+      )}
         {mouthState === 1 && (
           <ellipse cx="200" cy="220" rx="14" ry="6" fill="#6D2929" />
         )}
@@ -66,6 +77,10 @@ const Cabeza: FC<CabezaProps> = ({
           <ellipse cx="200" cy="220" rx="10" ry="12" fill="#6D2929" />
         )}
       </g>
+      {/* Sonrisa */}
+      {smileAmount > 0 && (
+        <path d={`M ${180 + smileAmount * 10} 210 Q 200 230 220 ${210 + smileAmount * 10}`} stroke="#6D2929" strokeWidth="4" fill="none" strokeLinecap="round" />
+      )}  
     </g>
   );
 };

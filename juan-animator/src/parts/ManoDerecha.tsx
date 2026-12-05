@@ -1,22 +1,46 @@
 import type { FC } from "react";
 import type { HandPose } from "../extras/poses";
+import { useRef, useEffect } from "react";
+import "../style/ManoDerecha.css";
 
 interface ManoDerechaProps {
   angle?: number;
   pose?: HandPose;
+  scale?: number;
+  offsetX?: number;
+  offsetY?: number;
 }
 
-const ManoDerecha: FC<ManoDerechaProps> = ({ angle = 0, pose = "abierta" }) => {
+const ManoDerecha: FC<ManoDerechaProps> = ({ angle = 0, pose = "abierta", scale = 1, offsetX = 0, offsetY = 0 }) => {
   const isWaving = pose === "saludando";
   const isThinking = pose === "pensando";
   const ispointing = pose === "señalando";
+  const isExplaining = pose === "explicando"; 
+  const isSmiling = pose === "sonriendo"; // Nueva pose de mano para sonreír
+   // ✅ 1. Recordar si venimos de la pose "señalando"
+  const wasPointing = useRef(false);
   
+  useEffect(() => {
+   if (ispointing) {
+     wasPointing.current = true; // Recordar que estamos señalando
+   }
+ 
+   if (!ispointing && Math.abs(angle) <= 15) {
+      wasPointing.current = false;
+    }
+  }, [ispointing, angle]);  // Solo se activa si el ángulo ya avanzó significativamente (> 30°)
+
+  const PointingTransform = ispointing && Math.abs(angle) > 30 || (wasPointing.current && Math.abs(angle) > 25); // Mantener la transformación mientras el ángulo sea > 15° después de señalar
   
+  // ✅ La mano base se muestra SOLO si shouldPoint es FALSO.
+  // Esto garantiza que NUNCA se dibujen las dos al mismo tiempo.
+  const showBaseHand = !PointingTransform && (pose === "abierta" || pose === "relajada" || isWaving || isThinking || isExplaining || ispointing);
   
-  // Solo se activa si el ángulo ya avanzó significativamente (> 30°)
-  const PointingTransform = ispointing && Math.abs(angle) > 30;
+   // ✅ NUEVO: Controlamos la visibilidad con opacidad en lugar de montar/desmontar
+  const pointingOpacity = PointingTransform ? 1 : 0;
+  const baseOpacity = PointingTransform ? 0 : 1;
+
   
-  const isOpen = pose === "abierta" || isWaving || isThinking || (ispointing && !PointingTransform);
   
   // ✅ Transform independiente para cada pose
   const getOpenHandTransform = () => {
@@ -30,6 +54,9 @@ const ManoDerecha: FC<ManoDerechaProps> = ({ angle = 0, pose = "abierta" }) => {
         return "translate(-12, 0) scale(1.25, 1.25)"; // Dedos hacia arriba (saludo)
       case "pensando":
         return "translate(-12, 0) scale(1.25, -1.25)"; // Dedos hacia abajo (reposo) 
+      case "explicando":
+        return "translate(-12, 0) scale(1.25, -1.25)"; // Dedos hacia arriba (explicando)
+      case "sonriendo":    
       case "abierta":
       default:
         return "translate(-12, 0) scale(1.25, -1.25)"; // Reposo normal
@@ -54,9 +81,10 @@ const ManoDerecha: FC<ManoDerechaProps> = ({ angle = 0, pose = "abierta" }) => {
     "Q 25 8 16 9 L 5 8 Q -1 7 -4 -1 Z";
 
   return (
-    <g id="mano-derecha" transform={`translate(300,412) rotate(${angle}) scale(0.8, 0.8)`}>
-      {isOpen && (
-        <g transform={openHandTransform}>
+    <g id="mano-derecha" transform={`translate(${300 + offsetX}, ${412 + offsetY}) rotate(${angle}) scale(${0.8 * scale}, ${0.8 * scale})`}>
+      {showBaseHand && (
+        <g className={`hand-base ${baseOpacity ? 'hand-visible' : 'hand-hidden'}`} transform={openHandTransform}>
+          
           <path
             d={isThinking ? handThinkingPath : handOpenPath}
             fill="#C98765"
@@ -74,7 +102,9 @@ const ManoDerecha: FC<ManoDerechaProps> = ({ angle = 0, pose = "abierta" }) => {
       )}
 
       {PointingTransform && (
-        <g transform="scale(1.6) translate(5, -12)">
+        <g className={`hand-pointing ${pointingOpacity ? 'hand-visible' : 'hand-hidden'}`}
+           transform="scale(1.6) translate(5, -12)">
+           
           <path d="M 10 2 L 22 1 Q 38 1 38 5 Q 38 9 33 9 L 12 10 Z" fill="#C98765" stroke="#995E46" strokeWidth="1.5" strokeLinejoin="round" />
           <path d="M -2 2 Q 8 -1 15 3 Q 20 8 18 16 Q 15 23 5 23 L -3 20 Q -7 12 -2 2 Z" fill="#C98765" stroke="#995E46" strokeWidth="2" strokeLinejoin="round" />
           <path d="M 14 11 Q 20 11 19 15 Q 18 18 12 17 M 13 16 Q 18 16 17 20 Q 16 22 10 21 M 10 20 Q 15 20 14 23 Q 12 25 7 23" fill="none" stroke="#995E46" strokeWidth="2" strokeLinecap="round" />

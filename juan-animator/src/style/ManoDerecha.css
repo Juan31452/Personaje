@@ -1,0 +1,15 @@
+/* ✅ Clases para las transiciones de manos */
+.hand-base,
+.hand-pointing {
+  transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+}
+
+/* Estado visible */
+.hand-visible {
+  opacity: 1;
+}
+
+/* Estado oculto */
+.hand-hidden {
+  opacity: 0;
+}
