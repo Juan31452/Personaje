@@ -51,24 +51,10 @@ export const EditorLayout: FC<EditorLayoutProps> = ({
       <aside className="editor-panel-left">
         <Panel
           dialogo={dialogo}
-          selectedGestures={gesture.selectedGestures}
-          isPlayingGestures={gesture.isGestureSequenceActive}
-          gestureSequenceStep={gesture.gestureSequenceStep}
-          gestureSequenceLength={gesture.gestureSequenceLength}
-          cameraView={ui.cameraView}
-          headMovement={ui.headMovement}
-          audioFileName={audio.audioFileName}
-          isExporting={audio.isExporting}
-          exportProgress={audio.exportProgress}
-          canPlayAudio={audio.canPlayAudio}
+          gesture={gesture}
+          ui={ui}
+          audio={audio}
           onDialogChange={onDialogChange}
-          onToggleGesture={gesture.toggleGesture}
-          onPlayGestureSequence={() => gesture.playGestureSequence(false)}
-          onStopGestureSequence={gesture.stopGestureSequence}
-          onCameraViewChange={ui.setCameraView}
-          onHeadMovementChange={ui.setHeadMovement}
-          onImportAudio={audio.onImportAudio}
-          onImportAudioFile={audio.onImportAudioFile}
           onImageChange={onImageChange}
           onImageErrorChange={onImageErrorChange}
           onTalk={onTalk}
