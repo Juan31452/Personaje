@@ -21,6 +21,7 @@ const GESTURE_OPTIONS: { value: PoseName; label: string }[] = [
   { value: "stop", label: "Pedir que se detenga" },
   { value: "listening", label: "Escuchando" },
   { value: "presenting", label: "Presentando" },
+  { value: "asombro", label: "Asombro Sorprendido" },
 ];
 
 const CAMERA_VIEW_OPTIONS: { value: CameraViewName; label: string }[] = [

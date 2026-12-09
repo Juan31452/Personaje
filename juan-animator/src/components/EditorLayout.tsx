@@ -63,7 +63,7 @@ export const EditorLayout: FC<EditorLayoutProps> = ({
           canPlayAudio={audio.canPlayAudio}
           onDialogChange={onDialogChange}
           onToggleGesture={gesture.toggleGesture}
-          onPlayGestureSequence={gesture.playGestureSequence}
+          onPlayGestureSequence={() => gesture.playGestureSequence(false)}
           onStopGestureSequence={gesture.stopGestureSequence}
           onCameraViewChange={ui.setCameraView}
           onHeadMovementChange={ui.setHeadMovement}

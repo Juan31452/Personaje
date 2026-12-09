@@ -132,12 +132,12 @@ const JuanSalazar: FC<JuanSalazarProps> = ({
             <Torso />
             <Cuello />
             
-            {/* Cabeza */}
+              {/* ✅ 2. Cabeza con las nuevas props faciales */}
             <g
-              className="head-group" /* 👈 Clase para el transform-origin */
+              className="head-group"
               style={{
                 transform: `translate(0px, ${headMovementFrame.verticalOffset}px) rotate(${effectiveHeadTilt}deg)`,
-                transformOrigin: "200px 100px", // 👈 Ajusta al centro de tu cabeza
+                transformOrigin: "200px 100px",
               }}
             >
               <Cabeza
@@ -145,9 +145,10 @@ const JuanSalazar: FC<JuanSalazarProps> = ({
                 mouthState={mouthState}
                 eyebrowRaise={gestureAngles.eyebrowRaise ?? 0}
                 smileAmount={gestureAngles.smileAmount ?? 0}
+                mouthOpen={gestureAngles.mouthOpen ?? 0}
               />
+            </g>          
             </g>
-          </g>
 
         {/* BRAZO IZQUIERDO */}
           <BrazoCompleto
@@ -157,6 +158,7 @@ const JuanSalazar: FC<JuanSalazarProps> = ({
             handAngle={effectiveLeftHandAngle}
             handPose={
               gesture === "thinking" ? "pensando" :
+              gesture === "armsCrossed" ? "relajada" :
               gesture === "wavingLeft" ? "saludando" :  // ✅ Solo saluda si es wavingLeft
               gesture === "presenting" ? "presentando" : 
               "abierta"  // ✅ Si es wavingRight, queda abierta (reposo)
@@ -174,6 +176,7 @@ const JuanSalazar: FC<JuanSalazarProps> = ({
             handAngle={effectiveRightHandAngle}
             handPose={
               gesture === "thinking" ? "pensando" :
+              gesture === "armsCrossed" ? "relajada" :
               gesture === "pointing" ? "señalando" :
               gesture === "wavingRight" ? "saludando" : // ✅ Solo saluda si es wavingRight
               gesture === "presenting" ? "presentando" :

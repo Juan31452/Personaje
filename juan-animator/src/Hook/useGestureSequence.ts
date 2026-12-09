@@ -25,7 +25,7 @@ export interface GestureSequenceState {
   setSelectedGestures: React.Dispatch<React.SetStateAction<PoseName[]>>;
 }
 
-// 👇 IMPORTANTE: debe ser "export const", NO "export default"
+const GESTURE_STEP_DURATION = 1500; // Tiempo total que se muestra cada gesto al probar sin audio
 export const useGestureSequence = ({
   isAudioPlaying,
   audioDurationMs,
@@ -54,7 +54,7 @@ export const useGestureSequence = ({
           setGestureSequenceIndex((index) => index + 1);
         }
       },
-      GESTURE_TRANSITION_DURATION,
+      GESTURE_STEP_DURATION,
     );
     return () => window.clearTimeout(timer);
   }, [
@@ -122,7 +122,10 @@ export const useGestureSequence = ({
   const gestureTransitionDuration = isDialogueSequenceComplete
     ? 0
     : isGestureSequenceSynced && isGestureSequenceActive
-      ? Math.max(1, audioDurationMs / gestureSequence.length)
+      ? Math.min(
+          GESTURE_TRANSITION_DURATION,
+          Math.max(1, audioDurationMs / gestureSequence.length),
+        )
       : GESTURE_TRANSITION_DURATION;
 
   return {

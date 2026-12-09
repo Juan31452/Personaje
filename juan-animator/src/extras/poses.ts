@@ -10,7 +10,8 @@ export interface Pose {
   handScale?: number;       // Ej: 1.15 (15% más grande = parece más cerca de la cámara)
   handOffsetX?: number;     // Desplazamiento horizontal relativo (ej: 15 para separar del centro)
   handOffsetY?: number;     // Desplazamiento vertical relativo
-  smileAmount?: number; // 👈 NUEVO: 0 = neutral, 1 = sonrisa completa
+  smileAmount?: number;    //NUEVO: 0 = neutral, 1 = sonrisa completa
+  mouthOpen?: number; // 👈 NUEVO: 0 = cerrada, 1 = boca abierta en "O"
 }
 
 export const POSES = {
@@ -47,15 +48,15 @@ thinking: {
     headTilt: -5,
   },
 
-  // 🤗 Manos cruzadas sobre el pecho
+  // 🤗 Brazos cruzados sobre el pecho (postura firme y natural)
   armsCrossed: {
-    leftArmAngle: -40,
-    rightArmAngle: 40,
-    leftForearmAngle: -65,
-    rightForearmAngle: 65,
-    leftHandAngle: 0,
-    rightHandAngle: 0,
-    headTilt: 0,
+    leftArmAngle: -55,// Ajuste para que los brazos se crucen correctamente
+    rightArmAngle: 54,// Ajuste para que los brazos se crucen correctamente
+    leftForearmAngle: -70,// Ajuste para que los antebrazos se crucen correctamente
+    rightForearmAngle: 64,// Ajuste para que los antebrazos se crucen correctamente
+    leftHandAngle: 14,// Ajuste para que las manos se crucen correctamente
+    rightHandAngle: -13,// Ajuste para que las manos se crucen correctamente
+    headTilt: -3,// Ligero giro de cabeza para una postura más natural
   },
 
   // 🤨 Alzar las cejas
@@ -171,6 +172,20 @@ wavingRight: {
     eyebrowRaise: 6,
     smileAmount: 1, // 😊 Sonrisa completa
   },
+
+  // 😮 Asombro (sorpresa, impacto)
+  asombro: {
+    leftArmAngle: 0,        // Brazos ligeramente levantados (gesto de "¡¿?!")
+    rightArmAngle: 0,
+    leftForearmAngle: 0,
+    rightForearmAngle: 0,
+    leftHandAngle: 10,
+    rightHandAngle: -10,
+    headTilt: 0,              // Cabeza ligeramente hacia atrás (impacto)
+    eyebrowRaise: 14,         // Cejas MUY altas (más que raisedEyebrows)
+    smileAmount: 0,           // Sin sonrisa (es sorpresa, no felicidad)
+    mouthOpen: 1,             // Boca abierta al máximo
+},
 
 } satisfies Record<string, Pose>;
 

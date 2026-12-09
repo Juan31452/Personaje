@@ -34,7 +34,7 @@ const ManoDerecha: FC<ManoDerechaProps> = ({ angle = 0, pose = "abierta", scale 
   
   // ✅ La mano base se muestra SOLO si shouldPoint es FALSO.
   // Esto garantiza que NUNCA se dibujen las dos al mismo tiempo.
-  const showBaseHand = !PointingTransform && (pose === "abierta" || pose === "relajada" || isWaving || isThinking || isExplaining || ispointing);
+  const showBaseHand = !PointingTransform && (pose === "abierta" || isWaving || isThinking || isExplaining || ispointing);
   
    // ✅ NUEVO: Controlamos la visibilidad con opacidad en lugar de montar/desmontar
   const pointingOpacity = PointingTransform ? 1 : 0;

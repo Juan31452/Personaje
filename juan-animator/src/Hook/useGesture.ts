@@ -8,7 +8,7 @@ interface UseGestureOptions {
   active?: boolean;
 }
 
-export const GESTURE_TRANSITION_DURATION = 1500;
+export const GESTURE_TRANSITION_DURATION = 500; // Duración por defecto para llegar al gesto (ms)
 const EMPTY_CUSTOM: Partial<Pose> = {};
 
 /**
@@ -45,7 +45,8 @@ export const useGesture = ({
       handScale: custom.handScale ?? base.handScale ?? 1,
       handOffsetX: custom.handOffsetX ?? base.handOffsetX ?? 0,
       handOffsetY: custom.handOffsetY ?? base.handOffsetY ?? 0,
-      
+      smileAmount: custom.smileAmount ?? base.smileAmount ?? 0,
+      mouthOpen: custom.mouthOpen ?? base.mouthOpen ?? 0,
     };
 
     const start = { ...currentPoseRef.current };
@@ -80,14 +81,11 @@ export const useGesture = ({
       const elapsed = timestamp - startTimeRef.current;
       const progress = Math.min(elapsed / transitionDuration, 1);
       
-      // Brazo y antebrazo se mueven con normalidad
+      // Brazo, antebrazo, mano y cabeza con desfase sutil para llegar rápido al gesto
       const pArm = easeInOutCubic(getStaggeredProgress(progress, 0));
-      const pForearm = easeInOutCubic(getStaggeredProgress(progress, 0.15));
-      
-      // 👈 CAMBIO CLAVE: La mano espera hasta que la animación va al 65%
-      const pHand = easeInOutCubic(getStaggeredProgress(progress, 0.65)); 
-      
-      const pHead = easeInOutCubic(getStaggeredProgress(progress, 0.1));
+      const pForearm = easeInOutCubic(getStaggeredProgress(progress, 0.1));
+      const pHand = easeInOutCubic(getStaggeredProgress(progress, 0.25));
+      const pHead = easeInOutCubic(getStaggeredProgress(progress, 0.05));
 
       const interpolated: Pose = {
         leftArmAngle: lerp(start.leftArmAngle, target.leftArmAngle, pArm),
@@ -101,6 +99,8 @@ export const useGesture = ({
         
         headTilt: lerp(start.headTilt, target.headTilt, pHead),
         eyebrowRaise: lerp(start.eyebrowRaise ?? 0, target.eyebrowRaise ?? 0, pHead),
+        smileAmount: lerp(start.smileAmount ?? 0, target.smileAmount ?? 0, pHead),
+        mouthOpen: lerp(start.mouthOpen ?? 0, target.mouthOpen ?? 0, pHead),
         handScale: lerp(start.handScale ?? 1, target.handScale ?? 1, pHand),
         handOffsetX: lerp(start.handOffsetX ?? 0, target.handOffsetX ?? 0, pHand),
         handOffsetY: lerp(start.handOffsetY ?? 0, target.handOffsetY ?? 0, pHand),
