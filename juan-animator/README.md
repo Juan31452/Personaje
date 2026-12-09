@@ -1,104 +1,208 @@
-# Juan Animator
+# Juan Animator 🎬
 
-Aplicación web para animar el personaje ilustrado de Juan Salazar a partir de un audio y exportar el resultado como video MP4.
+**Juan Animator** es una aplicación web desarrollada con React y TypeScript para animar a Juan Salazar, un personaje ilustrado en 2D mediante SVG.
 
-## Funcionalidades
+El proyecto permite generar presentaciones animadas a partir de archivos de audio, sincronizar movimientos del personaje con la reproducción, mostrar diálogos y exportar el resultado como vídeo MP4.
 
-- Importar un archivo de audio desde el equipo.
-- Analizar el volumen del audio para animar la apertura de la boca.
-- Mostrar el texto escrito en una burbuja mientras se reproduce el audio.
-- Elegir entre varios gestos del personaje, como señalar, saludar y escuchar.
-- Elegir el movimiento de cabeza: quieto, asentir, negar o balanceo suave.
-- Animar los brazos, inclinar la cabeza y hacer parpadear al personaje.
-- Sustituir la imagen de fondo que aparece detrás del personaje y volver a la original.
-- Exportar la escena animada junto con el audio a un archivo MP4.
+El objetivo es construir un sistema de animación independiente, flexible y ampliable, sin depender de plataformas externas de generación de vídeo.
 
-Las manos usan un estilo abierto en los gestos; **Señalando** conserva la postura del brazo con la mano abierta. El movimiento de la boca responde a la intensidad del sonido; no es una sincronización fonética palabra por palabra. El texto es visual y no se convierte en voz: el audio debe importarse por separado.
+## ✨ Funcionalidades
 
-## Tecnologías
+### 🎙️ Gestión de audio y diálogo
+- Importación de archivos de audio desde el equipo.
+- Reproducción y control del audio.
+- Análisis de intensidad sonora para controlar la apertura de la boca.
+- Sincronización del texto con el tiempo de reproducción.
+- Seguimiento de palabras activas dentro del diálogo.
+- División automática del texto en fragmentos.
 
-- React 19 y TypeScript
-- Vite
-- FFmpeg WebAssembly para convertir la grabación a MP4
-- `html-to-image` para capturar la escena
+### 🤖 Animación del personaje
+- Personaje 2D construido mediante componentes SVG.
+- Movimiento de boca basado en el volumen del audio.
+- Parpadeo automático.
+- Inclinación y movimiento de cabeza.
+- Diferentes poses y gestos de brazos y manos.
+- Transiciones entre gestos.
+- Secuencias de gestos sincronizadas con la duración del audio.
 
-## Requisitos
+### 🗣️ Generación de voz TTS
+- Panel independiente para trabajar con voz sintética.
+- Preparación de diálogos.
+- Integración del audio generado con el sistema de reproducción.
+- Incorporación del texto y audio al flujo de animación.
 
-- Node.js 20.19 o superior, o 22.12 o superior (requisito de Vite 8)
-- npm
-- Un navegador moderno con soporte para Web Audio API, `MediaRecorder`, `canvas.captureStream()` y WebAssembly
+### 🎨 Personalización
+- Selección de gestos del personaje.
+- Configuración de movimientos de cabeza.
+- Cambio de imagen de fondo.
+- Restauración del fondo original.
+- Visualización de diálogos mediante burbujas de texto.
 
-## Instalación y desarrollo
+### 🎥 Exportación de vídeo
+- Captura de la escena animada.
+- Integración del audio original.
+- Codificación mediante FFmpeg WebAssembly.
+- Exportación en formato MP4.
+- Guardado mediante selector de archivos cuando el navegador lo permite.
+- Descarga automática como alternativa.
 
-Desde la carpeta del proyecto:
+**Características de exportación documentadas:**
+- Resolución: 720 × 1280 píxeles.
+- Vídeo: H.264.
+- Audio: AAC.
+- Frecuencia: 10 FPS.
+
+### ⚠️ Limitaciones actuales
+
+- La apertura de la boca responde a la intensidad del sonido, no a una sincronización fonética completa.
+- Los gestos se seleccionan y organizan mediante secuencias; no representan todavía una captura completa de movimientos humanos.
+- El audio, el texto y las imágenes personalizadas permanecen en la sesión actual del navegador.
+- La primera exportación puede tardar más debido a la inicialización de FFmpeg WebAssembly.
+
+## 🛠️ Tecnologías
+
+| Tecnología | Utilización |
+|---|---|
+| React 19 | Interfaz y componentes |
+| TypeScript | Tipado y lógica |
+| Vite 8 | Desarrollo y compilación |
+| SVG | Construcción y animación del personaje |
+| Web Audio API | Análisis del sonido |
+| MediaRecorder | Captura de la escena |
+| Canvas | Procesamiento de vídeo |
+| FFmpeg WebAssembly | Codificación MP4 |
+| html-to-image | Captura gráfica |
+
+## 📋 Requisitos
+
+- Node.js 20.19 o superior, o 22.12 o superior.
+- npm.
+- Navegador moderno compatible con:
+  - Web Audio API.
+  - MediaRecorder.
+  - Canvas captureStream.
+  - WebAssembly.
+
+## 🚀 Instalación
+
+Clonar el repositorio:
+
+```bash
+git clone https://github.com/Juan31452/Personaje.git
+```
+
+Entrar en el proyecto:
+
+```bash
+cd Personaje/juan-animator
+```
+
+Instalar dependencias:
 
 ```bash
 npm install
+```
+
+Iniciar el servidor:
+
+```bash
 npm run dev
 ```
 
-Abre la dirección que muestre Vite en la terminal, normalmente `http://localhost:5173`.
-
-## Uso
-
-1. Importa un archivo de audio.
-2. Opcionalmente, importa una imagen para usarla detrás del personaje. Puedes volver a la imagen original con **Usar fondo original**.
-3. Escribe el texto que quieras mostrar en la burbuja. Si el campo está vacío, no se muestra.
-4. Elige un **Gesto del personaje** y un **Movimiento de cabeza** en los menús correspondientes.
-5. Selecciona **Hablar** para reproducir el audio y ver la animación.
-6. Selecciona **Exportar MP4** para generar y guardar el video con el gesto y el movimiento elegidos.
-
-El audio, el texto y la imagen personalizada se mantienen solo en la sesión actual del navegador; no se guardan en el proyecto.
-
-## Exportación de video
-
-El video final tiene resolución de **720 × 1280** y se codifica con **H.264 y audio AAC a 10 FPS**. La exportación graba la escena animada, combina la grabación con el audio importado y usa la imagen original del proyecto como fondo exterior; la imagen personalizada, si se eligió, aparece detrás del personaje.
-
-La primera exportación puede tardar más porque carga FFmpeg WebAssembly. En los navegadores que ofrecen el selector de archivos se puede elegir dónde guardar el MP4. Si el selector no está disponible o el navegador no puede escribir en la ubicación elegida, el video se descarga mediante el navegador.
-
-## Scripts
-
-```bash
-npm run dev      # servidor de desarrollo
-npm run build    # comprobación de TypeScript y compilación de producción
-npm run preview  # vista previa de la compilación
-npm run lint     # análisis estático con oxlint
-```
-
-## Estructura principal
+Abrir la dirección indicada por Vite, normalmente:
 
 ```text
-src/
-  App.tsx
-  components/
-    Dialogo.tsx
-    JuanSalazar.tsx
-  extras/
-    headMovements.ts
-    poses.ts
-  Hook/
-    useArmGesture.ts
-    useAudioMouth.ts
-    useBlink.ts
-    useHeadTilt.ts
-    useTalking.ts
-    useVideoExport.ts
-  parts/
-    Antebrazo.tsx
-    Brazo.tsx
-    BrazoCompleto.tsx
-    BrazoSuperior.tsx
-    Cabeza.tsx
-    Cuello.tsx
-    Mano.tsx
-    Pantalon.tsx
-    Torso.tsx
-    Zapatos.tsx
-  assets/
-    fondo.jpg
-    hero.png
+http://localhost:5173
 ```
 
-## Autoría
+## 🎮 Cómo utilizarlo
 
-Proyecto de animación de personaje para pruebas visuales y exportación de video desde el navegador.
+1. Importar un archivo de audio.
+2. Escribir el diálogo que acompañará la presentación.
+3. Opcionalmente, abrir el panel TTS para preparar voz sintética.
+4. Seleccionar los gestos del personaje.
+5. Configurar el movimiento de cabeza.
+6. Personalizar el fondo si es necesario.
+7. Pulsar **Hablar** para reproducir el audio y visualizar la animación.
+8. Pulsar **Exportar MP4** para generar el vídeo.
+
+## 🏗️ Arquitectura del proyecto
+
+La aplicación está organizada por responsabilidades para separar la interfaz, el control del audio, la animación y la exportación.
+
+### Componentes principales
+
+- `App.tsx`: punto de entrada y coordinación general.
+- `AudioManager.tsx`: gestión del audio, diálogo, reproducción y exportación.
+- `EditorLayout.tsx`: distribución de la interfaz del editor.
+- `JuanSalazar.tsx`: representación visual del personaje.
+- `Dialogo.tsx`: presentación y seguimiento del texto.
+- `Panel.tsx`: controles de animación y configuración.
+- `TTSEditor.tsx`: interfaz para trabajar con voz sintética.
+
+### Hooks y lógica
+
+- `useAudioMouth`: análisis de intensidad sonora y movimiento de boca.
+- `useGestureSequence`: gestión y sincronización de secuencias de gestos.
+- `useVideoExport`: coordinación del proceso de exportación.
+- `useEditorUI`: estado de la interfaz y personalización.
+- `useTalking`: lógica relacionada con el habla.
+- `useBlink`: control del parpadeo.
+- `useHeadTilt`: movimiento de cabeza.
+
+### Sistema de exportación
+
+La exportación está separada en módulos especializados dentro de `utils/export/`, responsables de:
+
+- Preparar y grabar la escena.
+- Procesar el audio y el vídeo.
+- Codificar el archivo mediante FFmpeg.
+- Gestionar el destino de guardado y la descarga.
+
+## 📦 Scripts disponibles
+
+```bash
+npm run dev
+```
+Inicia el servidor de desarrollo.
+
+```bash
+npm run build
+```
+Comprueba TypeScript y genera la compilación de producción.
+
+```bash
+npm run lint
+```
+Ejecuta el análisis estático con Oxlint.
+
+```bash
+npm run preview
+```
+Permite visualizar la compilación de producción.
+
+## 🔭 Evolución del proyecto
+
+Juan Animator está concebido como un sistema de animación independiente y ampliable.
+
+Las líneas de evolución incluyen:
+
+- Mejorar la naturalidad de los movimientos.
+- Perfeccionar la sincronización entre voz y expresiones.
+- Incorporar captura de movimientos humanos.
+- Reproducir movimientos grabados y aplicarlos al personaje.
+- Mejorar el control de cabeza, torso, brazos y manos.
+- Evolucionar hacia un sistema de animación basado en datos de movimiento.
+- Mejorar la calidad y fluidez de los vídeos exportados.
+
+## 👨‍💻 Autor
+
+**Juan Carlos Salazar**
+
+Proyecto personal de desarrollo e investigación en animación 2D, React, TypeScript y tecnologías web aplicadas a la creación de contenido audiovisual.
+
+GitHub: https://github.com/Juan31452/Personaje
+
+---
+
+*Juan Animator: un personaje, una voz y un sistema de animación construido desde cero.*
