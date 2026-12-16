@@ -4,3 +4,8 @@ export interface ExportSceneConfig {
   backgroundImageUrl: string;
   backgroundZoom: number;
 }
+
+export type SceneRenderConfig = Pick<
+  ExportSceneConfig,
+  "dialogos" | "durationMs" | "backgroundZoom"
+>;

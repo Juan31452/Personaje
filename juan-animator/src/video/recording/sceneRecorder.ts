@@ -1,13 +1,16 @@
 import fondo from "../../assets/fondo.jpg";
 import { createDrawPanel } from "./renderVideoFrame";
 import { wait } from "../utils/exportUtils";
+import type { ExportSceneConfig } from "../types/exportTypes";
+import { createMediaRecorderController } from "./mediaRecorderController";
+import type { MediaRecorderController } from "./mediaRecorderController";
+import { createFrameLoop } from "./frameLoop";
 
 const VIDEO_WIDTH = 720;
 const VIDEO_HEIGHT = 1280;
 const PANEL_HEIGHT = 1080;
 const PANEL_TOP = (VIDEO_HEIGHT - PANEL_HEIGHT) / 2;
 const TARGET_FPS = 24;
-const FRAME_INTERVAL = 1000 / TARGET_FPS;
 const VIDEO_BITS_PER_SECOND = 4_000_000;
 const SAFETY_MARGIN_MS = 2000;
 
@@ -21,10 +24,7 @@ const MIME_TYPES = [
 export interface SceneRecorderOptions {
   target: HTMLElement;
   audio: HTMLAudioElement;
-  dialogos: string[];
-  durationMs: number;
-  backgroundImageUrl: string;
-  backgroundZoom: number;
+  config: ExportSceneConfig;
 }
 
 export interface SceneRecorder {
@@ -94,11 +94,7 @@ const createCharacterRenderer = (character: SVGSVGElement) => {
 export const createSceneRecorder = async ({
   target,
   audio,
-  dialogos,
-  durationMs,
-  backgroundImageUrl,
-  backgroundZoom,
-  
+  config: { dialogos, durationMs, backgroundImageUrl, backgroundZoom },
 }: SceneRecorderOptions): Promise<SceneRecorder> => {
   const exportBackgroundImage = await loadBackground(backgroundImageUrl);
 
@@ -131,111 +127,69 @@ export const createSceneRecorder = async ({
     backgroundZoom,
   });
 
+  const frameLoop = createFrameLoop({
+    audio,
+    durationMs,
+    targetFps: TARGET_FPS,
+    safetyMarginMs: SAFETY_MARGIN_MS,
+    drawFrame: drawPanel,
+  });
+
   let stream: MediaStream | null = null;
-  let recorder: MediaRecorder | null = null;
-  let recordingPromise: Promise<Blob> | null = null;
-
+  let recorderController: MediaRecorderController | null = null;  
+  
   const begin = async () => {
-    await drawPanel();
+    try {
+      await drawPanel();
 
-    stream = canvas.captureStream(TARGET_FPS);
-    if (!stream.getVideoTracks()[0]) {
-      throw new Error("No se pudo iniciar la captura del canvas.");
-    }
+      stream = canvas.captureStream(TARGET_FPS);
 
-    const mediaRecorder = new MediaRecorder(stream, {
-      mimeType,
-      videoBitsPerSecond: VIDEO_BITS_PER_SECOND,
-    });
-    recorder = mediaRecorder;
+      if (!stream.getVideoTracks()[0]) {
+        throw new Error("No se pudo iniciar la captura del canvas.");
+      }
 
-    const chunks: BlobPart[] = [];
-    recordingPromise = new Promise<Blob>((resolve, reject) => {
-      mediaRecorder.addEventListener("dataavailable", (event) => {
-        if (event.data.size > 0) chunks.push(event.data);
+      recorderController = createMediaRecorderController({
+        stream,
+        mimeType,
+        videoBitsPerSecond: VIDEO_BITS_PER_SECOND,
       });
-      mediaRecorder.addEventListener(
-        "error",
-        (event) => {
-          const error =
-            (event as unknown as { error?: Error }).error ||
-            new Error("Error desconocido de MediaRecorder");
-          reject(error);
-        },
-        { once: true },
-      );
-      mediaRecorder.addEventListener(
-        "stop",
-        () => resolve(new Blob(chunks, { type: mimeType })),
-        { once: true },
-      );
-    });
-    // Evita "Unhandled Promise Rejection" si algo falla antes de esperar esta promesa
-    recordingPromise.catch(() => {});
-  };
-
-  const start = () => {
-    if (!recorder) throw new Error("La grabación no está preparada.");
-    recorder.start(500);
-  };
-
-  const runUntilEnd = (onFraction: (fraction: number) => void) =>
-    new Promise<void>((resolve, reject) => {
-      const startTime = performance.now();
-      const maxAllowedTime = durationMs + SAFETY_MARGIN_MS;
-      let lastFrameTime = startTime;
-
-      const loop = async (now: number) => {
-        if (now - startTime > maxAllowedTime) {
-          console.warn("Exportación detenida por timeout de seguridad.");
-          resolve();
-          return;
-        }
-
-        if (audio.ended || audio.currentTime * 1000 >= durationMs) {
-          resolve();
-          return;
-        }
-
-        if (now - lastFrameTime >= FRAME_INTERVAL) {
-          lastFrameTime = now;
-          try {
-            await drawPanel();
-            const elapsed = Math.min(audio.currentTime * 1000, durationMs);
-            onFraction(Math.min(Math.max(elapsed / durationMs, 0), 1));
-          } catch (error) {
-            reject(error);
-            return;
-          }
-        }
-        window.requestAnimationFrame(loop);
-      };
-      window.requestAnimationFrame(loop);
-    });
-
-  const finish = async () => {
-    if (!recorder || !recordingPromise) {
-      throw new Error("La grabación no se inició.");
+    } catch (error) {
+      stream?.getTracks().forEach((track) => track.stop());
+      stream = null;
+      throw error;
     }
-
-    audio.pause();
-    audio.currentTime = 0; // Resetear para futuras reproducciones
-    await wait(550); // Esperar último chunk del MediaRecorder
-    await drawPanel();
-
-    characterRenderer.observer.disconnect();
-    if (recorder.state === "recording") recorder.stop();
-
-    const blob = await recordingPromise;
-    if (blob.size === 0) throw new Error("La grabación resultó en un archivo vacío.");
-    return blob;
+  };
+  
+  const start = () => {
+    if (!recorderController) throw new Error("La grabación no está preparada.");
+    recorderController.start();
   };
 
-  const dispose = () => {
-    characterRenderer.observer.disconnect();
-    if (recorder?.state === "recording") recorder.stop();
-    stream?.getVideoTracks().forEach((track) => track.stop());
-  };
+  const runUntilEnd = frameLoop.runUntilEnd; // Se delega a frameLoop
+
+    const finish = async () => {
+      if (!recorderController) {
+        throw new Error("La grabación no se inició.");
+      }
+
+      audio.pause();
+      audio.currentTime = 0;
+
+      await wait(550);
+      await drawPanel();
+
+      characterRenderer.observer.disconnect();
+
+      return await recorderController.stop();
+    };
+
+    const dispose = () => {
+      frameLoop.cancel();
+
+      characterRenderer.observer.disconnect();
+      recorderController?.dispose();
+      stream?.getTracks().forEach((track) => track.stop());
+    };
 
   return {
     recordingFileName: `recording.${mimeType.startsWith("video/mp4") ? "mp4" : "webm"}`,

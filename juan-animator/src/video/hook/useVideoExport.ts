@@ -98,12 +98,14 @@ export const useVideoExport = ({
       scene = await createSceneRecorder({
         target,
         audio,
-        dialogos,
-        durationMs,
-        backgroundImageUrl,
-        backgroundZoom, // Ahora TypeScript sabe que esto existe
+        config: {
+          dialogos,
+          durationMs,
+          backgroundImageUrl,
+          backgroundZoom,
+        },
       });
-
+      
       if (!(await openWritable(saveTarget))) {
         setStatus("Ubicación de archivo bloqueada. Se descargará al finalizar.");
       }
