@@ -2,12 +2,16 @@ import { useEffect, useState, type ChangeEvent, type FC } from "react";
 
 interface ImageLoaderProps {
   disabled: boolean;
+  backgroundZoom: number;
+  onBackgroundZoomChange: (value: number) => void;
   onImageChange: (url: string) => void;
   onErrorChange: (error: string) => void;
 }
 
 const ImageLoader: FC<ImageLoaderProps> = ({
   disabled,
+  backgroundZoom,
+  onBackgroundZoomChange,
   onImageChange,
   onErrorChange,
 }) => {
@@ -38,10 +42,12 @@ const ImageLoader: FC<ImageLoaderProps> = ({
   };
 
   const resetImage = () => {
-    setImageUrl("");
-    setFileName("");
-    onImageChange("");
-    onErrorChange("");
+    setImageUrl("");// Limpiar la URL de la imagen
+    setFileName("");// Limpiar el nombre del archivo
+    onImageChange("");// Notificar al componente padre que no hay imagen cargada
+    onErrorChange("");// Limpiar cualquier mensaje de error relacionado con la imagen
+    onBackgroundZoomChange(100); // Restablecer el zoom al valor predeterminado
+    onErrorChange(""); // Limpiar cualquier mensaje de error relacionado con la imagen
   };
 
   return (
@@ -60,6 +66,27 @@ const ImageLoader: FC<ImageLoaderProps> = ({
           {fileName}
         </span>
       )}
+
+      {imageUrl && (
+        <label className="editor-field">
+          <span>
+            Zoom del fondo: {backgroundZoom}%
+          </span>
+
+          <input
+            type="range"
+            min="50"
+            max="250"
+            step="5"
+            value={backgroundZoom}
+            onChange={(event) =>
+              onBackgroundZoomChange(Number(event.currentTarget.value))
+            }
+            disabled={disabled}
+          />
+        </label>
+      )} 
+
       {imageUrl && (
         <button
           className="editor-button-secondary"

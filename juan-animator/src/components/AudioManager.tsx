@@ -10,7 +10,7 @@ import {
   type RefObject,
 } from "react";
 import { useAudioMouth } from "../Hook/useAudioMouth";
-import { useVideoExport } from "../Hook/useVideoExport";
+import { useVideoExport } from "../video/hook/useVideoExport";
 import { dividirDialogos, obtenerProgresoDialogo } from "./Dialogo";
 
 interface DialogProgress {
@@ -46,12 +46,14 @@ interface AudioManagerProps {
   targetRef: RefObject<HTMLDivElement | null>;
   backgroundImageUrl: string;
   children: (audio: AudioManagerRenderProps) => ReactNode;
+  backgroundZoom: number;
 }
 
 const AudioManager: FC<AudioManagerProps> = ({
   dialogo,
   targetRef,
   backgroundImageUrl,
+  backgroundZoom,
   children,
 }) => {
   const [progresoDialogo, setProgresoDialogo] = useState<DialogProgress>({
@@ -247,9 +249,11 @@ const AudioManager: FC<AudioManagerProps> = ({
     durationMs: audioDurationMs,
     audioFile,
     backgroundImageUrl,
+    backgroundZoom,
     onPrepare: resumeAudioContext,
     onPreparePlayback: stablePreparePlayback,
     onStart: stableStartPlayback,
+    
   });
 
   const onTalk = useCallback(() => {

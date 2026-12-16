@@ -33,11 +33,13 @@ interface JuanSalazarProps {
   gestureTransitionDuration?: number;
   cameraView?: CameraViewName;
   customCamera?: Partial<CameraView>;
+  backgroundZoom?: number;// Agregado para controlar el zoom del fondo
 }
 
 const JuanSalazar: FC<JuanSalazarProps> = ({
   mouthState = 0,
   backgroundImageUrl = fondo,
+  backgroundZoom = 100, // Valor predeterminado del zoom del fondo
   headMovement = "sway",
   headTilt,
   leftArmAngle,
@@ -91,6 +93,8 @@ const JuanSalazar: FC<JuanSalazarProps> = ({
   const effectiveLeftHandAngle = leftHandAngle ?? gestureAngles.leftHandAngle;
   const effectiveRightHandAngle = rightHandAngle ?? gestureAngles.rightHandAngle;
   const effectiveHeadTilt = (headTilt ?? gestureAngles.headTilt) + headMovementFrame.rotation;
+  // Extrae el valor del hook
+  const effectiveTorsoTilt = gestureAngles.torsoTilt ?? 0;
 
   return (
     <svg
@@ -101,15 +105,19 @@ const JuanSalazar: FC<JuanSalazarProps> = ({
       preserveAspectRatio="xMidYMid meet" /* 🔑 CLAVE: Mantiene la proporción sin desbordar */
       className="juan-salazar-svg" /* 👈 Usamos la clase del CSS */
     >
-      <image
-        href={backgroundImageUrl}
-        x="0"
-        y="0"
-        width="600"
-        height="900"
-        preserveAspectRatio="xMidYMid slice"
-      />
-      
+    <g
+      transform={`translate(300 450) scale(${backgroundZoom / 100}) translate(-300 -450)`}
+    >
+     <image
+       href={backgroundImageUrl}
+       x="0"
+       y="0"
+       width="600"
+       height="900"
+       preserveAspectRatio="xMidYMid slice"
+     />
+    </g>
+       
       {/* Grupo de Cámara Virtual */}
       <g
         transform={`translate(${camera.translateX} ${camera.translateY}) translate(300 450) rotate(${camera.rotate}) skewX(${camera.skewX}) skewY(${camera.skewY}) scale(${camera.scaleX} ${camera.scaleY}) translate(-300 -450)`}
@@ -122,13 +130,14 @@ const JuanSalazar: FC<JuanSalazarProps> = ({
           <Pantalon />
           <Zapatos />
 
-          {/* GRUPO DEL TORSO CON GIRO 2.5D */}
+          // En el SVG, busca el grupo del torso y agrega el transform:
           <g
-            className="torso-group" /* 👈 Clase para el transform-origin */
-            style={{
-    //          transform: `translateX(${turn * -12}px) scaleX(${1 - Math.abs(turn) * 0.1})`,
-            }}
-          >
+              className="torso-group"
+              style={{
+                transform: `rotate(${effectiveTorsoTilt}deg)`,
+                transformOrigin: "200px 400px", // 👈 Ajusta al punto de rotación (cintura)
+              }}
+            >  
             <Torso />
             <Cuello />
             
@@ -160,6 +169,7 @@ const JuanSalazar: FC<JuanSalazarProps> = ({
               gesture === "thinking" ? "pensando" :
               gesture === "armsCrossed" ? "relajada" :
               gesture === "wavingLeft" ? "saludando" :  // ✅ Solo saluda si es wavingLeft
+               gesture === "pointingUp" ? "señalandoArriba" :
               gesture === "presenting" ? "presentando" : 
               "abierta"  // ✅ Si es wavingRight, queda abierta (reposo)
             }
@@ -178,6 +188,7 @@ const JuanSalazar: FC<JuanSalazarProps> = ({
               gesture === "thinking" ? "pensando" :
               gesture === "armsCrossed" ? "relajada" :
               gesture === "pointing" ? "señalando" :
+              gesture === "pointingUp" ? "señalandoArriba" :
               gesture === "wavingRight" ? "saludando" : // ✅ Solo saluda si es wavingRight
               gesture === "presenting" ? "presentando" :
               "abierta"  // ✅ Si es wavingLeft, queda abierta (reposo)

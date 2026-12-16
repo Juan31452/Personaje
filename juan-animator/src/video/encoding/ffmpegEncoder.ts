@@ -1,7 +1,7 @@
 import { FFmpeg } from "@ffmpeg/ffmpeg";
 import ffmpegCoreUrl from "@ffmpeg/core?url";
 import ffmpegWasmUrl from "@ffmpeg/core/wasm?url";
-import { clamp } from "./exportUtils";
+import { clamp } from "../utils/exportUtils";
 
 const OUTPUT_FILE = "video.mp4";
 

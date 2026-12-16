@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
-import { createMp4Encoder } from "../utils/export/ffmpegEncoder";
-import { getErrorMessage, isAbortError } from "../utils/export/exportUtils";
+import { createMp4Encoder } from "../encoding/ffmpegEncoder";
+import { getErrorMessage, isAbortError } from "../utils/exportUtils";
 import {
   deliverMp4,
   openWritable,
   pickSaveTarget,
   releaseSaveTarget,
   type SaveTarget,
-} from "../utils/export/saveFile";
-import { createSceneRecorder, type SceneRecorder } from "../utils/export/sceneRecorder";
+} from "../saving/saveFile";
+import { createSceneRecorder, type SceneRecorder } from "../recording/sceneRecorder";
 
 interface UseVideoExportOptions {
   targetRef: RefObject<HTMLElement | null>;
@@ -17,6 +17,7 @@ interface UseVideoExportOptions {
   durationMs: number;
   audioFile: File | null;
   backgroundImageUrl: string;
+  backgroundZoom?: number; // 👈 1. AGREGADO: Propiedad faltante en la interfaz
   onPrepare: () => void | Promise<void>;
   onPreparePlayback: () => void | Promise<void>;
   onStart: () => void | Promise<void>;
@@ -43,6 +44,7 @@ export const useVideoExport = ({
   durationMs,
   audioFile,
   backgroundImageUrl,
+  backgroundZoom = 100, // 👈 Valor por defecto por si viene undefined
   onPrepare,
   onPreparePlayback,
   onStart,
@@ -99,6 +101,7 @@ export const useVideoExport = ({
         dialogos,
         durationMs,
         backgroundImageUrl,
+        backgroundZoom, // Ahora TypeScript sabe que esto existe
       });
 
       if (!(await openWritable(saveTarget))) {
@@ -158,7 +161,16 @@ export const useVideoExport = ({
       isExportingRef.current = false;
       setIsExporting(false);
     }
-  }, [audioFile, audioRef, backgroundImageUrl, dialogos, durationMs, encoder, targetRef]);
+  }, [
+    audioFile,
+    audioRef,
+    backgroundImageUrl,
+    backgroundZoom, // 👈 2. AGREGADO: Para evitar stale closures si el zoom cambia
+    dialogos,
+    durationMs,
+    encoder,
+    targetRef,
+  ]);
 
   return { exportVideo, isExporting, progress, error, status };
 };

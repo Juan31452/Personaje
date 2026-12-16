@@ -10,6 +10,7 @@ export const GESTURE_OPTIONS: { value: PoseName; label: string }[] = [
   { value: "armsCrossed", label: "Manos cruzadas sobre el pecho" },
   { value: "raisedEyebrows", label: "Alzando las cejas" },
   { value: "pointing", label: "Señalando" },
+  { value: "pointingUp", label: "Señalando hacia arriba" },
   { value: "wavingLeft", label: "Saludando izquierda" },
   { value: "wavingRight", label: "Saludando derecha" },
   { value: "shrug", label: "Encogerse de hombros" },

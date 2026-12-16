@@ -47,6 +47,7 @@ export const useGesture = ({
       handOffsetY: custom.handOffsetY ?? base.handOffsetY ?? 0,
       smileAmount: custom.smileAmount ?? base.smileAmount ?? 0,
       mouthOpen: custom.mouthOpen ?? base.mouthOpen ?? 0,
+      torsoTilt: custom.torsoTilt ?? base.torsoTilt ?? 0,
     };
 
     const start = { ...currentPoseRef.current };
@@ -86,6 +87,8 @@ export const useGesture = ({
       const pForearm = easeInOutCubic(getStaggeredProgress(progress, 0.1));
       const pHand = easeInOutCubic(getStaggeredProgress(progress, 0.25));
       const pHead = easeInOutCubic(getStaggeredProgress(progress, 0.05));
+      
+      const easedProgress = easeInOutCubic(progress);
 
       const interpolated: Pose = {
         leftArmAngle: lerp(start.leftArmAngle, target.leftArmAngle, pArm),
@@ -104,6 +107,7 @@ export const useGesture = ({
         handScale: lerp(start.handScale ?? 1, target.handScale ?? 1, pHand),
         handOffsetX: lerp(start.handOffsetX ?? 0, target.handOffsetX ?? 0, pHand),
         handOffsetY: lerp(start.handOffsetY ?? 0, target.handOffsetY ?? 0, pHand),
+        torsoTilt: lerp(start.torsoTilt ?? 0, target.torsoTilt ?? 0, easedProgress),
       };
 
       currentPoseRef.current = interpolated;

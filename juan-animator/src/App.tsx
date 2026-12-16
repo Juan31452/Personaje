@@ -7,6 +7,7 @@ import { useEditorUI } from "./Hook/useEditorUI";
 function App() {
   const [dialogo, setDialogo] = useState("");
   const characterRef = useRef<HTMLDivElement>(null);
+  const [backgroundZoom, setBackgroundZoom] = useState(100);
 
   // 1. Hook para la interfaz de usuario
   const ui = useEditorUI();
@@ -17,6 +18,7 @@ function App() {
       dialogo={dialogo}
       targetRef={characterRef}
       backgroundImageUrl={ui.backgroundImageUrl}
+      backgroundZoom={backgroundZoom}
     >
       {(audio) => {
         // 3. Hook para la lógica de gestos, alimentado por el estado de audio
@@ -34,6 +36,8 @@ function App() {
             gesture={gesture}
             ui={ui}
             audio={audio}
+            backgroundZoom={backgroundZoom}
+            onBackgroundZoomChange={setBackgroundZoom}
             onDialogChange={setDialogo}
             onImageChange={ui.setBackgroundImageUrl}
             onImageErrorChange={ui.setBackgroundError}

@@ -1,4 +1,4 @@
-import { obtenerProgresoDialogo } from "../components/Dialogo";
+import { obtenerProgresoDialogo } from "../../components/Dialogo";
 
 export interface DrawPanelDeps {
   context: CanvasRenderingContext2D;
@@ -12,6 +12,7 @@ export interface DrawPanelDeps {
   dialogos: string[];
   audio: HTMLAudioElement;
   durationMs: number;
+  backgroundZoom: number;
 }
 
 export const createDrawPanel = (deps: DrawPanelDeps) => {
@@ -28,7 +29,10 @@ export const createDrawPanel = (deps: DrawPanelDeps) => {
       dialogos,
       audio,
       durationMs,
+      backgroundZoom,
     } = deps;
+
+    
 
     // ============================================
     // 1. RENDERIZAR FONDO + PERSONAJE
@@ -37,10 +41,33 @@ export const createDrawPanel = (deps: DrawPanelDeps) => {
       await renderCharacterToImage();
     }
 
-    context.drawImage(exportBackgroundImage, 0, 0, VIDEO_WIDTH, VIDEO_HEIGHT);
+    // Zoom exclusivo de la imagen de fondo
+    context.save();
+
+    context.translate(VIDEO_WIDTH / 2, VIDEO_HEIGHT / 2);
+    context.scale(backgroundZoom / 100, backgroundZoom / 100);
+
+    context.drawImage(
+      exportBackgroundImage,
+      -VIDEO_WIDTH / 2,
+      -VIDEO_HEIGHT / 2,
+      VIDEO_WIDTH,
+      VIDEO_HEIGHT,
+    );
+
+    context.restore();
+
+    // Juan mantiene su tamaño y posición originales
     const characterImage = characterCache.image;
+
     if (characterImage) {
-      context.drawImage(characterImage, 0, PANEL_TOP, VIDEO_WIDTH, PANEL_HEIGHT);
+      context.drawImage(
+        characterImage,
+        0,
+        PANEL_TOP,
+        VIDEO_WIDTH,
+        PANEL_HEIGHT,
+      );
     }
 
     // Verificar que el diálogo exista en el DOM

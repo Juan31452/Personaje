@@ -10,8 +10,9 @@ export interface Pose {
   handScale?: number;       // Ej: 1.15 (15% más grande = parece más cerca de la cámara)
   handOffsetX?: number;     // Desplazamiento horizontal relativo (ej: 15 para separar del centro)
   handOffsetY?: number;     // Desplazamiento vertical relativo
-  smileAmount?: number;    //NUEVO: 0 = neutral, 1 = sonrisa completa
-  mouthOpen?: number; // 👈 NUEVO: 0 = cerrada, 1 = boca abierta en "O"
+  smileAmount?: number;    //0 = neutral, 1 = sonrisa completa
+  mouthOpen?: number; // : 0 = cerrada, 1 = boca abierta en "O"
+  torsoTilt?: number; // 0 = neutral, positivo = inclinado hacia adelante, negativo = inclinado hacia atrás
 }
 
 export const POSES = {
@@ -187,6 +188,19 @@ wavingRight: {
     mouthOpen: 1,             // Boca abierta al máximo
 },
 
+pointingUp: {
+  leftArmAngle: 35,
+  rightArmAngle: 0,
+  leftForearmAngle: 80,    // Antebrazo izquierdo levantado para señalar hacia arriba
+  rightForearmAngle: 0,
+  leftHandAngle: 190, // Mano izquierda señalando hacia arriba (dedo índice extendido)
+  rightHandAngle: 0, 
+  headTilt: 0,
+  eyebrowRaise: 4, // Cejas ligeramente levantadas para enfatizar el gesto
+
+  torsoTilt: -3, // Inclinación hacia adelante para enfatizar el gesto
+},
+
 } satisfies Record<string, Pose>;
 
 // Al final de poses.ts
@@ -194,10 +208,13 @@ export type HandPose =
   | "abierta" 
   | "relajada" 
   | "señalando" 
+  | "señalandoArriba"
   | "saludando" 
   | "presentando" 
   | "pensando"
   | "explicando"
   | "sonriendo"; // Agregado "sonriendo" como pose de mano
 
+
+  
 export type PoseName = keyof typeof POSES;

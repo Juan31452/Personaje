@@ -1,6 +1,6 @@
 import fondo from "../../assets/fondo.jpg";
-import { createDrawPanel } from "../renderVideoFrame";
-import { wait } from "./exportUtils";
+import { createDrawPanel } from "./renderVideoFrame";
+import { wait } from "../utils/exportUtils";
 
 const VIDEO_WIDTH = 720;
 const VIDEO_HEIGHT = 1280;
@@ -24,6 +24,7 @@ export interface SceneRecorderOptions {
   dialogos: string[];
   durationMs: number;
   backgroundImageUrl: string;
+  backgroundZoom: number;
 }
 
 export interface SceneRecorder {
@@ -96,6 +97,8 @@ export const createSceneRecorder = async ({
   dialogos,
   durationMs,
   backgroundImageUrl,
+  backgroundZoom,
+  
 }: SceneRecorderOptions): Promise<SceneRecorder> => {
   const exportBackgroundImage = await loadBackground(backgroundImageUrl);
 
@@ -125,6 +128,7 @@ export const createSceneRecorder = async ({
     dialogos,
     audio,
     durationMs,
+    backgroundZoom,
   });
 
   let stream: MediaStream | null = null;

@@ -19,6 +19,8 @@ interface PanelProps {
   onImageErrorChange: (error: string) => void;
   onTalk: () => void;
   onExport: () => void;
+  backgroundZoom: number;
+  onBackgroundZoomChange: (value: number) => void;
 }
 
 const Panel: FC<PanelProps> = ({
@@ -31,6 +33,8 @@ const Panel: FC<PanelProps> = ({
   onImageErrorChange,
   onTalk,
   onExport,
+  backgroundZoom,
+  onBackgroundZoomChange,
 }) => (
   <aside className="editor-toolbar" aria-label="Controles del editor">
     <AudioSourceSection
@@ -42,6 +46,8 @@ const Panel: FC<PanelProps> = ({
     <ContentSection
       dialogo={dialogo}
       isExporting={audio.isExporting}
+      backgroundZoom={backgroundZoom}
+      onBackgroundZoomChange={onBackgroundZoomChange}
       onDialogChange={onDialogChange}
       onImageChange={onImageChange}
       onImageErrorChange={onImageErrorChange}

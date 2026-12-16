@@ -19,6 +19,8 @@ interface EditorLayoutProps {
   onImageErrorChange: (value: string) => void;
   onTalk: () => void;
   onExport: () => void;
+  backgroundZoom: number;
+  onBackgroundZoomChange: (value: number) => void;
 }
 
 export const EditorLayout: FC<EditorLayoutProps> = ({
@@ -32,6 +34,8 @@ export const EditorLayout: FC<EditorLayoutProps> = ({
   onImageErrorChange,
   onTalk,
   onExport,
+backgroundZoom,
+onBackgroundZoomChange,
 }) => {
   const statusMessage =
     audio.audioError ||
@@ -59,6 +63,8 @@ export const EditorLayout: FC<EditorLayoutProps> = ({
           onImageErrorChange={onImageErrorChange}
           onTalk={onTalk}
           onExport={onExport}
+          backgroundZoom={backgroundZoom}
+          onBackgroundZoomChange={onBackgroundZoomChange}
         />
       </aside>
 
@@ -89,6 +95,7 @@ export const EditorLayout: FC<EditorLayoutProps> = ({
               mouthState={audio.mouthState}
               isTalking={audio.isTalking}
               backgroundImageUrl={ui.backgroundImageUrl || undefined}
+              backgroundZoom={backgroundZoom} // Pasamos el valor del zoom del fondo
               gesture={gesture.gesture}
               gestureTransitionDuration={gesture.gestureTransitionDuration}
               cameraView={ui.cameraView}
