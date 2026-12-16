@@ -1,87 +1,102 @@
 # Juan Animator 🎬
 
-**Juan Animator** es una aplicación web desarrollada con React y TypeScript para animar a Juan Salazar, un personaje ilustrado en 2D mediante SVG.
+**Juan Animator** es una aplicación web desarrollada con **React y TypeScript** para crear presentaciones audiovisuales con Juan Salazar, un personaje 2D construido con SVG.
 
-El proyecto permite generar presentaciones animadas a partir de archivos de audio, sincronizar movimientos del personaje con la reproducción, mostrar diálogos y exportar el resultado como vídeo MP4.
+La aplicación permite preparar o grabar una voz, asociarla a un diálogo, configurar gestos y movimientos del personaje, personalizar el fondo y exportar la composición como vídeo MP4.
 
-El objetivo es construir un sistema de animación independiente, flexible y ampliable, sin depender de plataformas externas de generación de vídeo.
+El proyecto busca construir un sistema de animación propio e independiente de plataformas externas de generación de vídeo.
 
 ## ✨ Funcionalidades
 
-### 🎙️ Gestión de audio y diálogo
+### 🎙️ Audio y diálogo
 - Importación de archivos de audio desde el equipo.
-- Reproducción y control del audio.
-- Análisis de intensidad sonora para controlar la apertura de la boca.
-- Sincronización del texto con el tiempo de reproducción.
-- Seguimiento de palabras activas dentro del diálogo.
-- División automática del texto en fragmentos.
+- Grabación de voz directamente desde el micrófono.
+- Controles para pausar, reanudar y finalizar una grabación.
+- Previsualización del audio grabado antes de utilizarlo.
+- Reproducción y control del audio dentro del editor.
+- Análisis de intensidad sonora para animar la apertura de la boca.
+- Asociación del texto con la reproducción y seguimiento de la palabra activa.
+- División del diálogo en fragmentos para su presentación.
 
-### 🤖 Animación del personaje
+### 🤖 Personaje y animación
 - Personaje 2D construido mediante componentes SVG.
-- Movimiento de boca basado en el volumen del audio.
+- Movimiento de boca basado en la intensidad del audio.
 - Parpadeo automático.
 - Inclinación y movimiento de cabeza.
 - Diferentes poses y gestos de brazos y manos.
-- Transiciones entre gestos.
-- Secuencias de gestos sincronizadas con la duración del audio.
+- Selección de varios gestos y reproducción en el orden elegido.
+- Secuencias de gestos coordinadas con la reproducción del audio.
+- Diferentes encuadres o vistas de cámara.
 
-### 🗣️ Generación de voz TTS
-- Panel independiente para trabajar con voz sintética.
-- Preparación de diálogos.
-- Integración del audio generado con el sistema de reproducción.
-- Incorporación del texto y audio al flujo de animación.
+### 🗣️ Voz sintética (TTS)
+- Editor independiente para preparar diálogos con voz sintética.
+- Posibilidad de aplicar al editor principal el texto y el audio preparados en el panel TTS.
 
-### 🎨 Personalización
-- Selección de gestos del personaje.
-- Configuración de movimientos de cabeza.
-- Cambio de imagen de fondo.
+### 🎨 Personalización de escena
+- Importación de una imagen como fondo.
+- Control de zoom del fondo.
 - Restauración del fondo original.
-- Visualización de diálogos mediante burbujas de texto.
+- Visualización del diálogo mediante burbujas de texto.
+- Configuración de gestos y movimientos desde el panel del editor.
 
 ### 🎥 Exportación de vídeo
-- Captura de la escena animada.
-- Integración del audio original.
-- Codificación mediante FFmpeg WebAssembly.
-- Exportación en formato MP4.
-- Guardado mediante selector de archivos cuando el navegador lo permite.
-- Descarga automática como alternativa.
+El sistema de exportación está dividido en módulos con responsabilidades específicas:
 
-**Características de exportación documentadas:**
-- Resolución: 720 × 1280 píxeles.
-- Vídeo: H.264.
-- Audio: AAC.
-- Frecuencia: 10 FPS.
+1. Prepara la escena y los recursos gráficos.
+2. Renderiza el personaje, el fondo y el diálogo sobre un `canvas`.
+3. Captura los fotogramas mediante `MediaRecorder`.
+4. Recorre la escena sincronizando el dibujo con el tiempo del audio.
+5. Codifica la grabación junto con el audio original mediante FFmpeg WebAssembly.
+6. Genera un archivo MP4 y permite guardarlo o descargarlo.
 
-### ⚠️ Limitaciones actuales
+**Parámetros actuales de exportación:**
+- Resolución del lienzo: **720 × 1280 píxeles**.
+- Frecuencia objetivo de captura: **24 FPS**.
+- Vídeo final: **MP4 con H.264**.
+- Audio final: **AAC, 48 kHz, estéreo, 128 kbps**.
+- Codificación en el navegador mediante **FFmpeg WebAssembly**.
 
-- La apertura de la boca responde a la intensidad del sonido, no a una sincronización fonética completa.
-- Los gestos se seleccionan y organizan mediante secuencias; no representan todavía una captura completa de movimientos humanos.
-- El audio, el texto y las imágenes personalizadas permanecen en la sesión actual del navegador.
-- La primera exportación puede tardar más debido a la inicialización de FFmpeg WebAssembly.
+El navegador puede grabar temporalmente la escena en MP4 o WebM, según los formatos admitidos por `MediaRecorder`. Esa grabación se utiliza como entrada para generar el MP4 final.
+
+El guardado utiliza el selector de archivos cuando está disponible. Si no lo está, se inicia una descarga; también existe una descarga de respaldo si falla el guardado en la ubicación elegida.
+
+## ⚠️ Limitaciones actuales
+
+- La apertura de la boca responde a la intensidad del sonido; no es todavía una sincronización fonética completa.
+- Los gestos se configuran mediante poses y secuencias. No equivalen a una captura completa de movimiento humano.
+- La grabación de voz depende del permiso de acceso al micrófono y de la compatibilidad del navegador con `MediaRecorder`.
+- El audio, el texto y el fondo personalizado se mantienen en la sesión actual; no se guardan como un proyecto persistente.
+- La exportación requiere recursos del navegador y puede tardar según la duración del audio y el rendimiento del equipo.
+- La primera exportación puede tardar más porque FFmpeg WebAssembly debe inicializarse.
 
 ## 🛠️ Tecnologías
 
 | Tecnología | Utilización |
 |---|---|
 | React 19 | Interfaz y componentes |
-| TypeScript | Tipado y lógica |
-| Vite 8 | Desarrollo y compilación |
-| SVG | Construcción y animación del personaje |
-| Web Audio API | Análisis del sonido |
-| MediaRecorder | Captura de la escena |
-| Canvas | Procesamiento de vídeo |
-| FFmpeg WebAssembly | Codificación MP4 |
+| TypeScript | Tipado y lógica de la aplicación |
+| Vite 8 | Servidor de desarrollo y compilación |
+| SVG | Construcción visual del personaje |
+| Web Audio API | Análisis de intensidad del audio |
+| MediaDevices API | Acceso al micrófono |
+| MediaRecorder API | Grabación de voz y captura de vídeo |
+| Canvas API | Composición y renderizado de fotogramas |
+| FFmpeg WebAssembly | Codificación del MP4 final |
 | html-to-image | Captura gráfica |
+| Oxlint | Análisis estático del código |
 
 ## 📋 Requisitos
 
-- Node.js 20.19 o superior, o 22.12 o superior.
+- Node.js **20.19 o superior**, o **22.12 o superior**.
 - npm.
-- Navegador moderno compatible con:
+- Navegador moderno con soporte para:
   - Web Audio API.
+  - `navigator.mediaDevices.getUserMedia`.
   - MediaRecorder.
-  - Canvas captureStream.
+  - Canvas y `captureStream`.
   - WebAssembly.
+
+Para grabar voz, el navegador debe permitir el acceso al micrófono. En general, esta función requiere un contexto seguro, como HTTPS o `localhost`.
 
 ## 🚀 Instalación
 
@@ -91,7 +106,7 @@ Clonar el repositorio:
 git clone https://github.com/Juan31452/Personaje.git
 ```
 
-Entrar en el proyecto:
+Entrar en la aplicación:
 
 ```bash
 cd Personaje/juan-animator
@@ -103,61 +118,113 @@ Instalar dependencias:
 npm install
 ```
 
-Iniciar el servidor:
+Iniciar el servidor de desarrollo:
 
 ```bash
 npm run dev
 ```
 
-Abrir la dirección indicada por Vite, normalmente:
+Abrir en el navegador la dirección que indique Vite, normalmente:
 
 ```text
 http://localhost:5173
 ```
 
-## 🎮 Cómo utilizarlo
+## 🎮 Flujo de uso
 
-1. Importar un archivo de audio.
-2. Escribir el diálogo que acompañará la presentación.
-3. Opcionalmente, abrir el panel TTS para preparar voz sintética.
-4. Seleccionar los gestos del personaje.
-5. Configurar el movimiento de cabeza.
-6. Personalizar el fondo si es necesario.
-7. Pulsar **Hablar** para reproducir el audio y visualizar la animación.
-8. Pulsar **Exportar MP4** para generar el vídeo.
+1. Importar un archivo de audio o grabar la voz desde el micrófono.
+2. Si se graba desde el editor, escuchar la previsualización y seleccionar **Usar en personaje**.
+3. Escribir el diálogo que acompañará la presentación.
+4. Opcionalmente, abrir el panel TTS para preparar texto y voz sintética.
+5. Seleccionar los gestos del personaje y el orden en que deben reproducirse.
+6. Configurar el movimiento o encuadre de cámara.
+7. Importar un fondo personalizado y ajustar su zoom si se desea.
+8. Pulsar **Hablar** para reproducir el audio y la animación.
+9. Pulsar **Exportar MP4** para generar el vídeo.
 
 ## 🏗️ Arquitectura del proyecto
 
-La aplicación está organizada por responsabilidades para separar la interfaz, el control del audio, la animación y la exportación.
+El código está organizado por responsabilidades. La interfaz, los hooks de interacción, las partes visuales del personaje y el proceso de exportación están separados para facilitar el mantenimiento y la evolución del proyecto.
+
+### Estructura principal
+
+```text
+src/
+├── Hook/                  # Hooks de audio, gestos, cámara y grabación de voz
+├── assets/                # Recursos gráficos
+├── components/             # Componentes principales de la aplicación
+│   └── panel/              # Secciones y controles del panel del editor
+├── extras/                 # Definiciones de poses y movimientos
+├── parts/                  # Partes SVG que componen a Juan Salazar
+├── style/                  # Hojas de estilo de los componentes
+├── types/                  # Tipos compartidos del personaje
+└── video/
+    ├── encoding/            # Codificación final mediante FFmpeg
+    ├── hook/                # Hook que coordina la exportación
+    ├── recording/           # Preparación y captura de la escena
+    ├── saving/              # Guardado y descarga del archivo
+    ├── types/               # Tipos y configuración de exportación
+    └── utils/               # Utilidades del proceso de exportación
+```
 
 ### Componentes principales
 
-- `App.tsx`: punto de entrada y coordinación general.
-- `AudioManager.tsx`: gestión del audio, diálogo, reproducción y exportación.
-- `EditorLayout.tsx`: distribución de la interfaz del editor.
-- `JuanSalazar.tsx`: representación visual del personaje.
-- `Dialogo.tsx`: presentación y seguimiento del texto.
-- `Panel.tsx`: controles de animación y configuración.
-- `TTSEditor.tsx`: interfaz para trabajar con voz sintética.
+- `App.tsx`: coordina el editor, el audio, los gestos y la personalización.
+- `AudioManager.tsx`: administra el audio, el diálogo, la reproducción y la exportación.
+- `EditorLayout.tsx`: organiza la interfaz del editor.
+- `JuanSalazar.tsx`: compone y muestra al personaje.
+- `Dialogo.tsx`: presenta el diálogo y resalta la palabra activa.
+- `Panel.tsx`: agrupa los controles del editor.
+- `TTSEditor.tsx`: permite preparar texto y voz sintética.
+- `ImageLoader.tsx`: gestiona la imagen de fondo y su zoom.
 
-### Hooks y lógica
+### Hooks principales
 
-- `useAudioMouth`: análisis de intensidad sonora y movimiento de boca.
-- `useGestureSequence`: gestión y sincronización de secuencias de gestos.
-- `useVideoExport`: coordinación del proceso de exportación.
-- `useEditorUI`: estado de la interfaz y personalización.
-- `useTalking`: lógica relacionada con el habla.
-- `useBlink`: control del parpadeo.
-- `useHeadTilt`: movimiento de cabeza.
+- `useAudioMouth`: analiza el audio para controlar el movimiento de la boca.
+- `useGesture`: gestiona el estado y las transiciones de los gestos.
+- `useGestureSequence`: organiza y reproduce secuencias de poses.
+- `useArmGesture`: controla movimientos de brazos.
+- `useHeadTilt`: gestiona la inclinación de la cabeza.
+- `useBlink`: controla el parpadeo.
+- `useVoiceRecorder`: gestiona la grabación de voz desde el micrófono.
+- `useTextToSpeech`: integra la funcionalidad de voz sintética.
+- `useEditorUI`: centraliza estados de la interfaz y opciones visuales.
+- `useVideoExport`: coordina el proceso completo de exportación.
 
-### Sistema de exportación
+### Sistema de exportación de vídeo
 
-La exportación está separada en módulos especializados dentro de `utils/export/`, responsables de:
+La carpeta `src/video/` contiene el flujo de exportación, separado en módulos:
 
-- Preparar y grabar la escena.
-- Procesar el audio y el vídeo.
-- Codificar el archivo mediante FFmpeg.
-- Gestionar el destino de guardado y la descarga.
+| Módulo | Responsabilidad |
+|---|---|
+| `hook/useVideoExport.ts` | Orquesta las fases de exportación y gestiona el estado y el progreso. |
+| `recording/sceneRecorder.ts` | Prepara la escena y coordina la captura. |
+| `recording/renderVideoFrame.ts` | Dibuja el fondo, el personaje y el diálogo en el canvas. |
+| `recording/frameLoop.ts` | Programa los fotogramas y sincroniza la captura con el audio. |
+| `recording/mediaRecorderController.ts` | Encapsula el ciclo de vida de `MediaRecorder`. |
+| `encoding/ffmpegEncoder.ts` | Combina la grabación y el audio para generar el MP4 final. |
+| `saving/saveFile.ts` | Gestiona el destino de guardado y la descarga de respaldo. |
+| `types/exportTypes.ts` | Define la configuración compartida de la escena de exportación. |
+| `utils/exportUtils.ts` | Contiene utilidades comunes del proceso. |
+
+El flujo general es:
+
+```text
+useVideoExport
+      │
+      ├── Selección del destino
+      │
+      ├── sceneRecorder
+      │      ├── renderVideoFrame
+      │      ├── frameLoop
+      │      └── mediaRecorderController
+      │
+      ├── ffmpegEncoder
+      │
+      └── saveFile
+```
+
+La configuración de exportación se comparte mediante los tipos definidos en `video/types/exportTypes.ts`, evitando que cada módulo tenga que definir por separado la configuración de la escena.
 
 ## 📦 Scripts disponibles
 
@@ -169,31 +236,30 @@ Inicia el servidor de desarrollo.
 ```bash
 npm run build
 ```
-Comprueba TypeScript y genera la compilación de producción.
+Ejecuta la comprobación de TypeScript y genera la compilación de producción.
 
 ```bash
 npm run lint
 ```
-Ejecuta el análisis estático con Oxlint.
+Ejecuta Oxlint para analizar el código.
 
 ```bash
 npm run preview
 ```
-Permite visualizar la compilación de producción.
+Permite previsualizar localmente la compilación de producción.
 
 ## 🔭 Evolución del proyecto
 
-Juan Animator está concebido como un sistema de animación independiente y ampliable.
+Juan Animator continúa en desarrollo. Las líneas de evolución contempladas incluyen:
 
-Las líneas de evolución incluyen:
+- Mejorar la naturalidad y expresividad de los movimientos.
+- Perfeccionar la sincronización entre voz, gestos y expresiones.
+- Ampliar el control de cabeza, torso, brazos y manos.
+- Investigar la captura de movimientos de una persona y su reproducción mediante el personaje.
+- Explorar un sistema de animación basado en datos de movimiento.
+- Seguir mejorando la estabilidad, el rendimiento y la calidad de la exportación.
 
-- Mejorar la naturalidad de los movimientos.
-- Perfeccionar la sincronización entre voz y expresiones.
-- Incorporar captura de movimientos humanos.
-- Reproducir movimientos grabados y aplicarlos al personaje.
-- Mejorar el control de cabeza, torso, brazos y manos.
-- Evolucionar hacia un sistema de animación basado en datos de movimiento.
-- Mejorar la calidad y fluidez de los vídeos exportados.
+Estas líneas representan objetivos de evolución y no funcionalidades que deban considerarse terminadas.
 
 ## 👨‍💻 Autor
 
