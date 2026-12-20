@@ -1,5 +1,6 @@
 
 from fastapi import FastAPI
+from app.api.routes.health import router as health_router
 
 app = FastAPI(
     title="Juan Salazar API",
@@ -7,19 +8,4 @@ app = FastAPI(
     version="1.0.0",
 )
 
-
-@app.get("/")
-async def inicio():
-    return {
-        "mensaje": "Backend de Juan Salazar funcionando",
-        "estado": "activo",
-        "version": "1.0.0",
-    }
-
-
-@app.get("/api/health")
-async def health():
-    return {
-        "status": "ok",
-        "servicio": "Juan Salazar API",
-    }
+app.include_router(health_router)
