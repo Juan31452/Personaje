@@ -1,4 +1,4 @@
-import type { CameraViewName } from "../camera";
+import type { CameraViewName } from "../../camera";
 import type { HeadMovementName } from "../../extras/headMovements";
 import { HEAD_MOVEMENTS } from "../../extras/headMovements";
 import type { PoseName } from "../../extras/poses";
@@ -28,6 +28,7 @@ export const CAMERA_VIEW_OPTIONS: { value: CameraViewName; label: string }[] = [
   { value: "zoomIn", label: "Acercamiento" },
   { value: "closeUp", label: "Primer plano" },
   { value: "zoomOut", label: "Alejamiento" },
+  { value: "presentation", label: "Presentación" },
   { value: "dutch", label: "Ángulo inclinado" },
 ];
 

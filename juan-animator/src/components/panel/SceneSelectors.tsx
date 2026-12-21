@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import type { CameraViewName } from "../camera";
+import type { CameraViewName } from "../../camera/config/camera";
 import type { HeadMovementName } from "../../extras/headMovements";
 import { CAMERA_VIEW_OPTIONS, HEAD_MOVEMENT_OPTIONS } from "./panelOptions";
 import SelectField from "./SelectField";

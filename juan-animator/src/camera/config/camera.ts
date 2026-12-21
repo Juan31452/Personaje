@@ -1,14 +1,4 @@
-// components/JuanSalazar/camera.ts
-
-export interface CameraView {
-  rotate: number;      // Rotación en grados
-  skewX: number;       // Inclinación horizontal (perspectiva)
-  skewY: number;       // Inclinación vertical
-  scaleX: number;      // Escala horizontal
-  scaleY: number;      // Escala vertical
-  translateX: number;  // Paneo horizontal
-  translateY: number;  // Paneo vertical
-}
+import type { CameraView } from "../types/cameratypes";
 
 export const CAMERA_VIEWS: Record<string, CameraView> = {
   // 📷 Frontal (default)
@@ -87,6 +77,17 @@ export const CAMERA_VIEWS: Record<string, CameraView> = {
     translateX: 0,
     translateY: 0,
   },
+
+  presentation: {
+  rotate: 0,
+  skewX: 0,
+  skewY: 0,
+  scaleX: 1,
+  scaleY: 1,
+  translateX: -170,
+  translateY: 450,
+},
+
 };
 
 export type CameraViewName = keyof typeof CAMERA_VIEWS;
