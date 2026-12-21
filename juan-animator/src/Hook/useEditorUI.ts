@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { CameraViewName } from "../camera/config/camera";
-import type { HeadMovementName } from "../extras/headMovements";
+import type { HeadMovementName } from "../personaje/extras/headMovements";
 
 export interface EditorUIState {
   cameraView: CameraViewName;

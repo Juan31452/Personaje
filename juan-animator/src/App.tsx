@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import AudioManager from "./components/AudioManager";
 import { EditorLayout } from "./components/EditorLayout";
-import { useGestureSequence } from "./Hook/useGestureSequence";
+import { useGestureSequence } from "./personaje/hook/useGestureSequence";
 import { useEditorUI } from "./Hook/useEditorUI";
 
 function App() {

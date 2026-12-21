@@ -1,25 +1,32 @@
 import type { FC } from "react";
-import fondo from "../assets/fondo.jpg";
-import { useBlink } from "../Hook/useBlink";
-import { useCamera } from "../camera";
+import fondo from "../../assets/fondo.jpg";
 
+import { useCamera } from "../../camera";
 import type {
   CameraView,
   CameraViewName,
-} from "../camera";
+} from "../../camera";
 
-import { useArmGesture } from "../Hook/useArmGesture";
-import { useHeadTilt } from "../Hook/useHeadTilt";
-import { useGesture } from "../Hook/useGesture";
+import {
+  useBlink,
+  useArmGesture,
+  useHeadTilt,
+  useGesture,
+} from "../hook";
+
 import type { HeadMovementName } from "../extras/headMovements";
 import type { Pose, PoseName } from "../extras/poses";
-//import type { CameraView, CameraViewName } from "../camera/config/camera";
-import Cabeza from "../parts/Cabeza";
-import Cuello from "../parts/Cuello";
-import Torso from "../parts/Torso";
-import Pantalon from "../parts/Pantalon";
-import Zapatos from "../parts/Zapatos";
-import BrazoCompleto from "../parts/BrazoCompleto";
+
+import {
+  BrazoCompleto,
+  Cabeza,
+  Cuello,
+  Torso,
+  Pantalon,
+  Zapatos,  
+
+} from "./parts";
+
 import "../style/JuanSalazar.css"; // 👈 Importamos el CSS separado
 
 interface JuanSalazarProps {

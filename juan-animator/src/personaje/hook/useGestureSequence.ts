@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { GESTURE_TRANSITION_DURATION } from "./useGesture";
+import { GESTURE_TRANSITION_DURATION } from  "./useGesture";
 import type { PoseName } from "../extras/poses";
 
 interface UseGestureSequenceOptions {

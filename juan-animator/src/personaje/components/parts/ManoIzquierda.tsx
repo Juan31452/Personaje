@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import type { HandPose } from "../extras/poses";
+import type { HandPose } from "../../extras/poses";
 
 interface ManoIzquierdaProps {
   angle?: number;

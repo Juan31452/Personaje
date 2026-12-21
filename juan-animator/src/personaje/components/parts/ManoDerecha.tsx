@@ -1,7 +1,7 @@
 import type { FC } from "react";
-import type { HandPose } from "../extras/poses";
+import type { HandPose } from "../../extras/poses";
 import { useRef, useEffect } from "react";
-import "../style/ManoDerecha.css";
+import "../../style/ManoDerecha.css"; // Importamos el CSS para la mano derecha
 
 interface ManoDerechaProps {
   angle?: number;

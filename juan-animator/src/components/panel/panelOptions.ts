@@ -1,7 +1,7 @@
 import type { CameraViewName } from "../../camera";
-import type { HeadMovementName } from "../../extras/headMovements";
-import { HEAD_MOVEMENTS } from "../../extras/headMovements";
-import type { PoseName } from "../../extras/poses";
+import type { HeadMovementName } from "../../personaje/extras/headMovements";
+import { HEAD_MOVEMENTS } from "../../personaje/extras/headMovements";
+import type { PoseName } from "../../personaje/extras/poses";
 
 export const GESTURE_OPTIONS: { value: PoseName; label: string }[] = [
   { value: "idle", label: "Reposo" },

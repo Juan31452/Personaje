@@ -1,0 +1,11 @@
+export { default as Antebrazo } from "./Antebrazo";
+export { default as Brazo } from "./Brazo";
+export { default as BrazoCompleto } from "./BrazoCompleto";
+export { default as BrazoSuperior } from "./BrazoSuperior";
+export { default as Cabeza } from "./Cabeza";
+export { default as Cuello } from "./Cuello";
+export { default as ManoDerecha } from "./ManoDerecha";
+export { default as ManoIzquierda } from "./ManoIzquierda";
+export { default as Torso } from "./Torso";
+export { default as Pantalon } from "./Pantalon";
+export { default as Zapatos } from "./Zapatos";

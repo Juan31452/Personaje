@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import type { PoseName } from "../../extras/poses";
+import type { PoseName } from "../../personaje/extras/poses";
 import { GESTURE_OPTIONS } from "./panelOptions";
 
 interface GestureSectionProps {

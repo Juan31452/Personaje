@@ -1,10 +1,10 @@
 import type { FC, RefObject } from "react";
 import type { AudioManagerRenderProps } from "./AudioManager";
 import Dialogo from "./Dialogo";
-import JuanSalazar from "./JuanSalazar";
+import JuanSalazar from "../personaje/components/JuanSalazar";
 import Panel from "./Panel";
 import TTSEditor from "./TTSEditor";
-import type { GestureSequenceState } from "../Hook/useGestureSequence";
+import type { GestureSequenceState } from "../personaje/hook/useGestureSequence";
 import type { EditorUIState } from "../Hook/useEditorUI";
 import "../style/EditorLayout.css"; // 👈 Importamos el CSS
 

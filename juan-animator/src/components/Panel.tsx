@@ -1,7 +1,7 @@
 import type { FC } from "react";
 import type { AudioManagerRenderProps } from "./AudioManager";
 import type { EditorUIState } from "../Hook/useEditorUI";
-import type { GestureSequenceState } from "../Hook/useGestureSequence";
+import type { GestureSequenceState } from "../personaje/hook/useGestureSequence";
 import ActionButtons from "./panel/ActionButtons";
 import AudioSourceSection from "./panel/AudioSourceSection";
 import ContentSection from "./panel/ContentSection";
