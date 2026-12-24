@@ -1,5 +1,5 @@
 import { useState, type ChangeEvent, type FC } from "react";
-import { useVoiceRecorder } from "../../Hook/useVoiceRecorder";
+import { useVoiceRecorder, createAudioFile } from "../../audio";
 
 interface AudioSourceSectionProps {
   audioFileName: string;
@@ -26,14 +26,12 @@ const AudioSourceSection: FC<AudioSourceSectionProps> = ({
   const recorder = useVoiceRecorder();
 
   const handleUseRecording = () => {
-    if (!recorder.audioBlob) return;
-    const mime = recorder.audioBlob.type || "audio/webm";
-    const ext = mime.includes("mp4") ? "m4a" : mime.includes("ogg") ? "ogg" : "webm";
-    const file = new File([recorder.audioBlob], `grabacion_${Date.now()}.${ext}`, {
-      type: mime,
-    });
-    onImportAudioFile(file);
-  };
+  if (!recorder.audioBlob) return;
+
+  const file = createAudioFile(recorder.audioBlob);
+
+  onImportAudioFile(file);
+};
 
   return (
     <>

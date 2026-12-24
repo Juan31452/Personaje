@@ -86,7 +86,7 @@ export const createDrawPanel = (deps: DrawPanelDeps) => {
     const fontSize = 30;
     const lineHeight = fontSize * 1.4; // 1.4 para un interlineado compacto y elegante
     
-    const backgroundColor = "rgba(255, 255, 255, 0.85)";//se le agrega un poco de transparencia para suavizar el fondo
+    const backgroundColor = "rgba(255, 255, 255, 0.60)";//se le agrega un poco de transparencia para suavizar el fondo
     const borderColor = "rgba(26, 26, 26, 0.9)"; // Borde también ligeramente suave
     const borderWidth = 3; // Un borde un poco más fino queda mejor con transparencia
     const textColor = "#000000";
