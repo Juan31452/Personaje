@@ -28,6 +28,7 @@ import {
 } from "./parts";
 
 import "../style/JuanSalazar.css"; // 👈 Importamos el CSS separado
+//import { detectGesture } from "../gestures";
 
 interface JuanSalazarProps {
   mouthState?: number;
@@ -47,6 +48,7 @@ interface JuanSalazarProps {
   cameraView?: CameraViewName;
   customCamera?: Partial<CameraView>;
   backgroundZoom?: number;// Agregado para controlar el zoom del fondo
+  dialogue?: string; // Agregado para detectar gestos basados en el diálogo
 }
 
 const JuanSalazar: FC<JuanSalazarProps> = ({
@@ -67,7 +69,10 @@ const JuanSalazar: FC<JuanSalazarProps> = ({
   gestureTransitionDuration,
   cameraView,
   customCamera,
+  
 }) => {
+
+ 
   const gestureAngles = useGesture({
     pose: gesture,
     custom: customGesture,

@@ -7,6 +7,7 @@ import TTSEditor from "./TTSEditor";
 import type { GestureSequenceState } from "../personaje/hook/useGestureSequence";
 import type { EditorUIState } from "../Hook/useEditorUI";
 import "../style/EditorLayout.css"; // 👈 Importamos el CSS
+import { detectGesture } from "../personaje/gestures"; // Importamos la función detectGesture desde el archivo index.ts de gestures
 
 interface EditorLayoutProps {
   dialogo: string;
@@ -48,6 +49,17 @@ onBackgroundZoomChange,
     audio.audioError || ui.backgroundError || audio.exportError,
   );
 
+  const activeDialogue =
+  audio.dialogos[audio.progresoDialogo.dialogoIndex] ?? "";
+  const automaticGesture = audio.isTalking
+  ? detectGesture(
+      activeDialogue,
+      audio.progresoDialogo.palabraIndex
+    )
+  : null;
+
+  const effectiveGesture = automaticGesture ?? gesture.gesture;
+  
   return (
     <div className={`editor-layout ${ui.showTTS ? "editor-layout--with-tts" : ""}`}>
       
@@ -96,7 +108,7 @@ onBackgroundZoomChange,
               isTalking={audio.isTalking}
               backgroundImageUrl={ui.backgroundImageUrl || undefined}
               backgroundZoom={backgroundZoom} // Pasamos el valor del zoom del fondo
-              gesture={gesture.gesture}
+              gesture={effectiveGesture}
               gestureTransitionDuration={gesture.gestureTransitionDuration}
               cameraView={ui.cameraView}
               headMovement={ui.headMovement}

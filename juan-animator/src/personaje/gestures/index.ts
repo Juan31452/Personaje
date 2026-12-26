@@ -1,0 +1,1 @@
+export { detectGesture } from "./utils/detectGesture";
