@@ -85,7 +85,7 @@ thinking: {
 
  // 👋 SALUDAR CON LA IZQUIERDA (lado izquierdo de la pantalla)
 wavingLeft: {
-  leftArmAngle: 35,         // ✅ Brazo izquierdo ARRIBA
+  leftArmAngle: 50,         // ✅ Brazo izquierdo ARRIBA
   rightArmAngle: 0,         // ✅ Brazo derecho EN REPOSO
   leftForearmAngle: 125,    // ✅ Antebrazo izquierdo DOBLADO
   rightForearmAngle: 0,     // ✅ Antebrazo derecho EN REPOSO

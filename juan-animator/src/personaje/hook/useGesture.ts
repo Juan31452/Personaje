@@ -8,7 +8,7 @@ interface UseGestureOptions {
   active?: boolean;
 }
 
-export const GESTURE_TRANSITION_DURATION = 500; // Duración por defecto para llegar al gesto (ms)
+export const GESTURE_TRANSITION_DURATION = 800; // Duración por defecto para llegar al gesto (ms)
 const EMPTY_CUSTOM: Partial<Pose> = {};
 
 /**
@@ -89,7 +89,8 @@ export const useGesture = ({
       const pHead = easeInOutCubic(getStaggeredProgress(progress, 0.05));
       
       const easedProgress = easeInOutCubic(progress);
-
+      
+      
       const interpolated: Pose = {
         leftArmAngle: lerp(start.leftArmAngle, target.leftArmAngle, pArm),
         rightArmAngle: lerp(start.rightArmAngle, target.rightArmAngle, pArm),
@@ -97,7 +98,7 @@ export const useGesture = ({
         rightForearmAngle: lerp(start.rightForearmAngle, target.rightForearmAngle, pForearm),
         
         // La mano usa pHand (con el retraso del 65%)
-        leftHandAngle: lerp(start.leftHandAngle, target.leftHandAngle, pHand),
+        leftHandAngle: lerp(start.leftHandAngle, target.leftHandAngle, pArm),
         rightHandAngle: lerp(start.rightHandAngle, target.rightHandAngle, pHand),
         
         headTilt: lerp(start.headTilt, target.headTilt, pHead),
