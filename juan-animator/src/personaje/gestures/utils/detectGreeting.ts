@@ -8,7 +8,7 @@ export const detectGreeting = (
   const words = dialogue.split(/\s+/).filter(Boolean);
 
   const greetings = [
-    ["hola"],
+    ["hola", "que", "tal"],
     ["buenos", "días"],
     ["buenas", "tardes"],
     ["buenas", "noches"],

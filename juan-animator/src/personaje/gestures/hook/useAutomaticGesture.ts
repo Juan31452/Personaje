@@ -3,6 +3,7 @@ import { useMemo, useEffect, useState, useRef } from "react";
 import type { PoseName } from "../../extras/poses";
 import { detectGesture } from "../utils/detectGesture";
 import { detectGreeting } from "../utils/detectGreeting";
+import { detectPointing } from "../utils/detectPointing";
 
 interface UseAutomaticGestureProps {
   dialogue: string;
@@ -32,14 +33,12 @@ export const useAutomaticGesture = ({
     }
 
     if (greetingGesture) {
-      // La palabra de saludo está resaltada.
       if (timerRef.current) clearTimeout(timerRef.current);
 
       timerRef.current = null;
       greetingWasActive.current = true;
       setGreetingActive(true);
     } else if (greetingWasActive.current && !timerRef.current) {
-      // Terminó el saludo: esperar un segundo para bajar la mano.
       timerRef.current = setTimeout(() => {
         setGreetingActive(false);
         greetingWasActive.current = false;
@@ -48,7 +47,7 @@ export const useAutomaticGesture = ({
     }
 
     return () => {
-      // No cancelar aquí: el temporizador debe sobrevivir al cambio de palabra.
+      // El temporizador debe sobrevivir al cambio de palabra.
     };
   }, [dialogue, wordIndex, isTalking, greetingGesture]);
 
@@ -57,12 +56,15 @@ export const useAutomaticGesture = ({
       if (timerRef.current) clearTimeout(timerRef.current);
     };
   }, []);
-
+  
   return useMemo(() => {
     if (!isTalking) return "idle";
 
-    const thinkingGesture = detectGesture(dialogue, wordIndex);
-    if (thinkingGesture) return thinkingGesture;
+    const detectedGesture = detectGesture(dialogue, wordIndex);
+    if (detectedGesture) return detectedGesture;
+
+    const pointingGesture = detectPointing(dialogue, wordIndex);
+    if (pointingGesture) return pointingGesture;
 
     if (greetingActive) return "wavingLeft";
 
