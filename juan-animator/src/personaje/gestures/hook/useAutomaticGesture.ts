@@ -4,6 +4,7 @@ import type { PoseName } from "../../extras/poses";
 import { detectGesture } from "../utils/detectGesture";
 import { detectGreeting } from "../utils/detectGreeting";
 import { detectPointing } from "../utils/detectPointing";
+import { detectRaisedEyebrows } from "../utils/detectRaisedEyebrows";
 
 interface UseAutomaticGestureProps {
   dialogue: string;
@@ -65,6 +66,9 @@ export const useAutomaticGesture = ({
 
     const pointingGesture = detectPointing(dialogue, wordIndex);
     if (pointingGesture) return pointingGesture;
+
+    const raisedEyebrowsGesture = detectRaisedEyebrows(dialogue, wordIndex);
+if (raisedEyebrowsGesture) return raisedEyebrowsGesture;
 
     if (greetingActive) return "wavingLeft";
 

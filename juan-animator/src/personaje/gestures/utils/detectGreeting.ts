@@ -1,5 +1,6 @@
 
 import type { PoseName } from "../../extras/poses";
+import { GESTURE_KEYWORDS } from "./gestureKeywords";
 
 export const detectGreeting = (
   dialogue: string,
@@ -7,14 +8,7 @@ export const detectGreeting = (
 ): PoseName | null => {
   const words = dialogue.split(/\s+/).filter(Boolean);
 
-  const greetings = [
-    ["hola", "que", "tal"],
-    ["buenos", "días"],
-    ["buenas", "tardes"],
-    ["buenas", "noches"],
-  ];
-
-  for (const greeting of greetings) {
+  for (const greeting of GESTURE_KEYWORDS.wavingLeft) {
     for (let i = 0; i <= words.length - greeting.length; i++) {
       const matches = greeting.every((word, offset) => {
         const currentWord = words[i + offset]

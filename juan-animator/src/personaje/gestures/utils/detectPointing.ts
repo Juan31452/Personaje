@@ -1,23 +1,14 @@
 
 import type { PoseName } from "../../extras/poses";
+import { GESTURE_KEYWORDS } from "./gestureKeywords";
 
 export const detectPointing = (
   dialogue: string,
   wordIndex: number
 ): PoseName | null => {
-  
-  
   const words = dialogue.split(/\s+/).filter(Boolean);
 
-  const pointingPhrases = [
-    ["te", "lo", "cuento"],
-    ["mira", "esto"],
-    ["observa", "aquí"],
-    ["te", "muestro", "esto"],
-    ["por", "ejemplo"],
-  ];
-
-  for (const phrase of pointingPhrases) {
+  for (const phrase of GESTURE_KEYWORDS.pointing) {
     for (let i = 0; i <= words.length - phrase.length; i++) {
       const matches = phrase.every((word, offset) => {
         const currentWord = words[i + offset]
