@@ -1,5 +1,6 @@
 from app.schemas.character import (
     CharacterCreate,
-    CharacterUpdate,
     CharacterResponse,
+    CharacterUpdate,
 )
+from app.schemas.pose import PoseCreate, PoseResponse, PoseUpdate
