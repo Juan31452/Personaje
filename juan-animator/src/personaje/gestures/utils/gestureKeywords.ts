@@ -11,7 +11,8 @@ export const GESTURE_KEYWORDS = {
   pointing: [
     ["te", "lo", "cuento"],
     ["mira", "esto"],
-    ["observa", "aquí"],
+    ["observa"],
+    ["aquí"],
     ["te", "muestro", "esto"],
     ["por", "ejemplo"],
   ],
