@@ -28,7 +28,6 @@ import {
 } from "./parts";
 
 import "../style/JuanSalazar.css"; // 👈 Importamos el CSS separado
-//import { detectGesture } from "../gestures";
 
 interface JuanSalazarProps {
   mouthState?: number;
@@ -93,6 +92,8 @@ const JuanSalazar: FC<JuanSalazarProps> = ({
     : gestureAngles.leftArmAngle
   );
   
+ 
+
   const effectiveRightArmAngle = rightArmAngle ?? (isIdle 
     ? gestureAngles.rightArmAngle + talkingAngles.rightArmAngle 
     : gestureAngles.rightArmAngle
@@ -187,7 +188,8 @@ const JuanSalazar: FC<JuanSalazarProps> = ({
               gesture === "thinking" ? "pensando" :
               gesture === "armsCrossed" ? "relajada" :
               gesture === "wavingLeft" ? "saludando" :  // ✅ Solo saluda si es wavingLeft
-               gesture === "pointingUp" ? "señalandoArriba" :
+               
+              gesture === "pointingUp" ? "señalandoArriba" :
               gesture === "presenting" ? "presentando" : 
               "abierta"  // ✅ Si es wavingRight, queda abierta (reposo)
             }
