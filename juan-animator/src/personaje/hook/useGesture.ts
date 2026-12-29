@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { POSES, type PoseName, type Pose } from "../extras/poses";
+import { fetchPosesFromApi } from "../extras/posesApi";
 
 interface UseGestureOptions {
   pose?: PoseName;
@@ -20,10 +21,23 @@ export const useGesture = ({
   transitionDuration = GESTURE_TRANSITION_DURATION,
   active = true,
 }: UseGestureOptions = {}) => {
+  const [poses, setPoses] = useState<Record<PoseName, Pose>>(POSES);
   const [currentPose, setCurrentPose] = useState<Pose>(POSES.idle);
   const animationRef = useRef<number | null>(null);
   const startTimeRef = useRef<number | null>(null);
   const currentPoseRef = useRef<Pose>(POSES.idle);
+
+  // Al arrancar intenta leer las poses del backend; si no responde,
+  // se queda con las locales de poses.ts sin bloquear la animación.
+  useEffect(() => {
+    let cancelled = false;
+    fetchPosesFromApi().then((apiPoses) => {
+      if (!cancelled && apiPoses) setPoses(apiPoses);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (!active) {
@@ -32,7 +46,7 @@ export const useGesture = ({
       return;
     }
 
-    const base: Pose = POSES[pose] || POSES.idle;
+    const base: Pose = poses[pose] || poses.idle;
     const target: Pose = {
       leftArmAngle: custom.leftArmAngle ?? base.leftArmAngle,
       rightArmAngle: custom.rightArmAngle ?? base.rightArmAngle,
@@ -125,7 +139,7 @@ export const useGesture = ({
         cancelAnimationFrame(animationRef.current);
       }
     };
-  }, [pose, custom, transitionDuration, active]);
+  }, [pose, poses, custom, transitionDuration, active]);
 
   return currentPose;
 };
