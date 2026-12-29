@@ -17,6 +17,15 @@ export const GESTURE_KEYWORDS = {
     ["por", "ejemplo"],
   ],
 
+  // 🤗 Brazos cruzados (firmeza, seriedad)
+  armsCrossed: [
+    ["esto", "es", "serio"],
+    ["hablemos", "en", "serio"],
+    ["escúchame", "bien"],
+    ["con", "firmeza"],
+    ["sin", "dudas"],
+  ],
+
   // 🤨 Levantar las cejas
   raisedEyebrows: [
     ["increíble"],

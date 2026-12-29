@@ -4,6 +4,7 @@ import type { PoseName } from "../../extras/poses";
 import { detectGesture } from "../utils/detectGesture";
 import { detectGreeting } from "../utils/detectGreeting";
 import { detectPointing } from "../utils/detectPointing";
+import { detectArmsCrossed } from "../utils/detectArmsCrossed";
 import { detectRaisedEyebrows } from "../utils/detectRaisedEyebrows";
 
 interface UseAutomaticGestureProps {
@@ -22,6 +23,30 @@ export const useAutomaticGesture = ({
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const greetingGesture = detectGreeting(dialogue, wordIndex);
+  const armsCrossedGesture = detectArmsCrossed(dialogue, wordIndex);
+  const [armsCrossedActive, setArmsCrossedActive] = useState(false);
+  const armsCrossedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Cruzar los brazos lleva su tiempo: la pose se mantiene 1,5 s
+  // después de la frase para que se vea completa antes de soltarla.
+  useEffect(() => {
+    if (!isTalking) {
+      if (armsCrossedTimerRef.current) clearTimeout(armsCrossedTimerRef.current);
+      armsCrossedTimerRef.current = null;
+      setArmsCrossedActive(false);
+      return;
+    }
+    if (armsCrossedGesture) {
+      if (armsCrossedTimerRef.current) clearTimeout(armsCrossedTimerRef.current);
+      armsCrossedTimerRef.current = null;
+      setArmsCrossedActive(true);
+    } else if (armsCrossedActive && !armsCrossedTimerRef.current) {
+      armsCrossedTimerRef.current = setTimeout(() => {
+        setArmsCrossedActive(false);
+        armsCrossedTimerRef.current = null;
+      }, 1500);
+    }
+  }, [dialogue, wordIndex, isTalking, armsCrossedGesture, armsCrossedActive]);
 
   useEffect(() => {
     if (!isTalking) {
@@ -67,11 +92,13 @@ export const useAutomaticGesture = ({
     const pointingGesture = detectPointing(dialogue, wordIndex);
     if (pointingGesture) return pointingGesture;
 
+    if (armsCrossedActive) return "armsCrossed";
+
     const raisedEyebrowsGesture = detectRaisedEyebrows(dialogue, wordIndex);
 if (raisedEyebrowsGesture) return raisedEyebrowsGesture;
 
     if (greetingActive) return "wavingLeft";
 
     return "idle";
-  }, [dialogue, wordIndex, isTalking, greetingActive]);
+  }, [dialogue, wordIndex, isTalking, greetingActive, armsCrossedActive]);
 };
