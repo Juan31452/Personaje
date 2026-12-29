@@ -1,4 +1,5 @@
 import type { FC } from "react";
+import { useEffect, useRef } from "react";
 import type { HandPose } from "../../extras/poses";
 
 interface ManoIzquierdaProps {
@@ -16,7 +17,16 @@ const ManoIzquierda: FC<ManoIzquierdaProps> = ({
   offsetX = 0,
   offsetY = 0,
 }) => {
-  const isWaving = pose === "saludando";
+  // La forma de saludo entra cuando la muñeca ya giró (el brazo va primero)
+  // y se mantiene al bajar hasta que el brazo casi volvió a reposo.
+  const wasWaving = useRef(false);
+  useEffect(() => {
+    if (pose === "saludando") wasWaving.current = true;
+    if (pose !== "saludando" && Math.abs(angle) <= 45) wasWaving.current = false;
+  }, [pose, angle]);
+  const isWaving =
+    (pose === "saludando" && Math.abs(angle) > 60) ||
+    (wasWaving.current && pose !== "saludando" && Math.abs(angle) > 45);
   const isThinking = pose === "pensando";
   const isExplaining = pose === "explicando";
   const isPointingUp = pose === "señalandoArriba";
@@ -25,16 +35,22 @@ const ManoIzquierda: FC<ManoIzquierdaProps> = ({
   const shouldApplyThinkingTransform = isThinking && Math.abs(angle) > 45;
 
   // ✅ AGREGADO: isPointingUp a isOpen
-  const isOpen = pose === "abierta" || isWaving || isThinking || isPointingUp;
+  const isOpen =
+    pose === "abierta" || pose === "saludando" || isWaving || isThinking || isPointingUp;
 
   const getOpenHandTransform = () => {
+    // Al bajar, la forma de saludo se mantiene hasta que el brazo casi reposa
+    if (isWaving) return "translate(-10, 5) scale(1.25, 1.25)";
     switch (pose) {
       case "pensando":
         return shouldApplyThinkingTransform
           ? "translate(-15, -5) scale(1.25)"
           : "translate(-10, 5) scale(1.25, -1.25)";
       case "saludando":
-        return "translate(-10, 5) scale(1.25, 1.25)";
+        // Dedos arriba solo cuando la muñeca ya giró; mientras el brazo sube, reposo
+        return isWaving
+          ? "translate(-10, 5) scale(1.25, 1.25)"
+          : "translate(-10, 5) scale(1.25, -1.25)";
       case "explicando":
         return "translate(-10, 5) scale(1.25, -1.25)";
       case "señalandoArriba":

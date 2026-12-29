@@ -111,8 +111,8 @@ export const useGesture = ({
         leftForearmAngle: lerp(start.leftForearmAngle, target.leftForearmAngle, pForearm),
         rightForearmAngle: lerp(start.rightForearmAngle, target.rightForearmAngle, pForearm),
         
-        // La mano usa pHand (con el retraso del 65%)
-        leftHandAngle: lerp(start.leftHandAngle, target.leftHandAngle, pArm),
+        // Ambas manos usan pHand: la muñeca llega la última, tras hombro y codo
+        leftHandAngle: lerp(start.leftHandAngle, target.leftHandAngle, pHand),
         rightHandAngle: lerp(start.rightHandAngle, target.rightHandAngle, pHand),
         
         headTilt: lerp(start.headTilt, target.headTilt, pHead),

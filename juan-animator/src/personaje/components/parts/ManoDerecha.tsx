@@ -12,7 +12,16 @@ interface ManoDerechaProps {
 }
 
 const ManoDerecha: FC<ManoDerechaProps> = ({ angle = 0, pose = "abierta", scale = 1, offsetX = 0, offsetY = 0 }) => {
-  const isWaving = pose === "saludando";
+  // La forma de saludo entra cuando la muñeca ya giró (el brazo va primero)
+  // y se mantiene al bajar hasta que el brazo casi volvió a reposo.
+  const wasWaving = useRef(false);
+  useEffect(() => {
+    if (pose === "saludando") wasWaving.current = true;
+    if (pose !== "saludando" && Math.abs(angle) <= 45) wasWaving.current = false;
+  }, [pose, angle]);
+  const isWaving =
+    (pose === "saludando" && Math.abs(angle) > 60) ||
+    (wasWaving.current && pose !== "saludando" && Math.abs(angle) > 45);
   const isThinking = pose === "pensando";
   const ispointing = pose === "señalando";
   const isExplaining = pose === "explicando"; 
@@ -34,7 +43,7 @@ const ManoDerecha: FC<ManoDerechaProps> = ({ angle = 0, pose = "abierta", scale 
   
   // ✅ La mano base se muestra SOLO si shouldPoint es FALSO.
   // Esto garantiza que NUNCA se dibujen las dos al mismo tiempo.
-  const showBaseHand = !PointingTransform && (pose === "abierta" || isWaving || isThinking || isExplaining || ispointing);
+  const showBaseHand = !PointingTransform && (pose === "abierta" || pose === "saludando" || isWaving || isThinking || isExplaining || ispointing);
   
    // ✅ NUEVO: Controlamos la visibilidad con opacidad en lugar de montar/desmontar
   const pointingOpacity = PointingTransform ? 1 : 0;
@@ -44,6 +53,8 @@ const ManoDerecha: FC<ManoDerechaProps> = ({ angle = 0, pose = "abierta", scale 
   
   // ✅ Transform independiente para cada pose
   const getOpenHandTransform = () => {
+    // Al bajar, la forma de saludo se mantiene hasta que el brazo casi reposa
+    if (isWaving) return "translate(-12, 0) scale(1.25, 1.25)";
     switch (pose) {
       case "señalando":
         // Solo aplica la transformación si el ángulo ya avanzó
@@ -51,7 +62,8 @@ const ManoDerecha: FC<ManoDerechaProps> = ({ angle = 0, pose = "abierta", scale 
           ? "translate(-12, 0) scale(1.25, 1.25)" // Dedos hacia arriba (señalando)
           : "translate(-12, 0) scale(1.25, -1.25)"; // Reposo mientras sube
       case "saludando":
-        return "translate(-12, 0) scale(1.25, 1.25)"; // Dedos hacia arriba (saludo)
+        // Dedos arriba solo cuando la muñeca ya giró; mientras el brazo sube, reposo
+        return "translate(-12, 0) scale(1.25, -1.25)";
       case "pensando":
         return "translate(-12, 0) scale(1.25, -1.25)"; // Dedos hacia abajo (reposo) 
       case "explicando":
