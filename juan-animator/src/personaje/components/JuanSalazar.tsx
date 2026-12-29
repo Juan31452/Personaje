@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import fondo from "../../assets/fondo.jpg";
+import { ESCENARIO_PREDETERMINADO } from "../../escenarios";
 
 import { useCamera } from "../../camera";
 import type {
@@ -52,7 +52,7 @@ interface JuanSalazarProps {
 
 const JuanSalazar: FC<JuanSalazarProps> = ({
   mouthState = 0,
-  backgroundImageUrl = fondo,
+  backgroundImageUrl,
   backgroundZoom = 100, // Valor predeterminado del zoom del fondo
   headMovement = "sway",
   headTilt,
@@ -128,7 +128,7 @@ const JuanSalazar: FC<JuanSalazarProps> = ({
       transform={`translate(300 450) scale(${backgroundZoom / 100}) translate(-300 -450)`}
     >
      <image
-       href={backgroundImageUrl}
+       href={backgroundImageUrl || ESCENARIO_PREDETERMINADO.imagen}
        x="0"
        y="0"
        width="600"

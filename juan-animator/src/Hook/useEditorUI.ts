@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { CameraViewName } from "../camera/config/camera";
 import type { HeadMovementName } from "../personaje/extras/headMovements";
+import { ESCENARIO_PREDETERMINADO } from "../escenarios";
 
 export interface EditorUIState {
   cameraView: CameraViewName;
@@ -18,7 +19,7 @@ export interface EditorUIState {
 export const useEditorUI = (): EditorUIState => {
   const [cameraView, setCameraView] = useState<CameraViewName>("closeUp");
   const [headMovement, setHeadMovement] = useState<HeadMovementName>("sway");
-  const [backgroundImageUrl, setBackgroundImageUrl] = useState("");
+  const [backgroundImageUrl, setBackgroundImageUrl] = useState(ESCENARIO_PREDETERMINADO.imagen);
   const [backgroundError, setBackgroundError] = useState("");
   const [showTTS, setShowTTS] = useState(true);
 

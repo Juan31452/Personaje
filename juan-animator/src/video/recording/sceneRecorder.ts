@@ -1,4 +1,4 @@
-import fondo from "../../assets/fondo.jpg";
+import { ESCENARIO_PREDETERMINADO } from "../../escenarios";
 import { createDrawPanel } from "./renderVideoFrame";
 import { wait } from "../utils/exportUtils";
 import type { ExportSceneConfig } from "../types/exportTypes";
@@ -44,7 +44,7 @@ export interface SceneRecorder {
 const loadBackground = async (backgroundImageUrl: string) => {
   const image = new Image();
   image.crossOrigin = "anonymous"; // evita canvas "tainted"
-  image.src = backgroundImageUrl && backgroundImageUrl !== fondo ? backgroundImageUrl : fondo;
+  image.src = backgroundImageUrl || ESCENARIO_PREDETERMINADO.imagen;
   try {
     await image.decode();
   } catch {

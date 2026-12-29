@@ -1,4 +1,5 @@
 import { useEffect, useState, type ChangeEvent, type FC } from "react";
+import { ESCENARIO_PREDETERMINADO } from "../escenarios";
 
 interface ImageLoaderProps {
   disabled: boolean;
@@ -44,7 +45,7 @@ const ImageLoader: FC<ImageLoaderProps> = ({
   const resetImage = () => {
     setImageUrl("");// Limpiar la URL de la imagen
     setFileName("");// Limpiar el nombre del archivo
-    onImageChange("");// Notificar al componente padre que no hay imagen cargada
+    onImageChange(ESCENARIO_PREDETERMINADO.imagen);// Volver al escenario predeterminado
     onErrorChange("");// Limpiar cualquier mensaje de error relacionado con la imagen
     onBackgroundZoomChange(100); // Restablecer el zoom al valor predeterminado
     onErrorChange(""); // Limpiar cualquier mensaje de error relacionado con la imagen
@@ -93,7 +94,7 @@ const ImageLoader: FC<ImageLoaderProps> = ({
           onClick={resetImage}
           disabled={disabled}
         >
-          Usar fondo original
+          Usar escenario predeterminado
         </button>
       )}
     </>
