@@ -117,16 +117,16 @@ wavingRight: {
 
   // 🙌 Explicar con ambas manos (brazos abiertos, palmas hacia arriba)
   explaining: {
-    leftArmAngle: 30,
-    rightArmAngle: -30,
-    rightForearmAngle: 50,
-    leftForearmAngle: -50,
+    leftArmAngle: 6,
+    rightArmAngle: -6,
+    rightForearmAngle: -50,
+    leftForearmAngle: 50,
     leftHandAngle: -9,
     rightHandAngle: 9,
     headTilt: 0,
-    handScale: 1.0,  // ✅ Manos un poco más grandes (parecen más cerca de la cámara)
-    handOffsetX: 10,// ✅ Desplazamiento horizontal de las manos
-    handOffsetY: 5,// ✅ Desplazamiento vertical de las manos
+    handScale: 1.1,  // Manos grandes: están hacia adelante, cerca de la cámara
+    handOffsetX: 6,
+    handOffsetY: -14,
   },
     // ✋ Detener / "espera"
   stop: {
@@ -154,7 +154,7 @@ wavingRight: {
   presenting: {
     leftArmAngle: -22,
     rightArmAngle: 0,
-    leftForearmAngle: -105,
+    leftForearmAngle: 50,
     rightForearmAngle: 0,
     leftHandAngle: -10,
     rightHandAngle: 0,

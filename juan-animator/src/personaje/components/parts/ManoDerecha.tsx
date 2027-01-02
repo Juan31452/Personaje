@@ -98,7 +98,7 @@ const ManoDerecha: FC<ManoDerechaProps> = ({ angle = 0, pose = "abierta", scale 
         <g className={`hand-base ${baseOpacity ? 'hand-visible' : 'hand-hidden'}`} transform={openHandTransform}>
           
           <path
-            d={isThinking ? handThinkingPath : handOpenPath}
+            d={isThinking || isExplaining ? handThinkingPath : handOpenPath}
             fill="#C98765"
             stroke="#995E46"
             strokeWidth="1.3"

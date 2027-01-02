@@ -190,7 +190,8 @@ const JuanSalazar: FC<JuanSalazarProps> = ({
               gesture === "wavingLeft" ? "saludando" :  // ✅ Solo saluda si es wavingLeft
                
               gesture === "pointingUp" ? "señalandoArriba" :
-              gesture === "presenting" ? "presentando" : 
+              gesture === "presenting" ? "presentando" :
+              gesture === "explaining" ? "explicando" : 
               "abierta"  // ✅ Si es wavingRight, queda abierta (reposo)
             }
             handScale={gestureAngles.handScale ?? 1}
@@ -211,10 +212,11 @@ const JuanSalazar: FC<JuanSalazarProps> = ({
               gesture === "pointingUp" ? "señalandoArriba" :
               gesture === "wavingRight" ? "saludando" : // ✅ Solo saluda si es wavingRight
               gesture === "presenting" ? "presentando" :
+              gesture === "explaining" ? "explicando" :
               "abierta"  // ✅ Si es wavingLeft, queda abierta (reposo)
             }
             handScale={gestureAngles.handScale ?? 1}
-            handOffsetX={gestureAngles.handOffsetX ?? 0}
+            handOffsetX={-(gestureAngles.handOffsetX ?? 0)}
             handOffsetY={gestureAngles.handOffsetY ?? 0}
           />
         </g>

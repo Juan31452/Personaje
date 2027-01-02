@@ -134,11 +134,11 @@ export const useGesture = ({
         const sway = Math.sin(cycle * Math.PI * 2) * progress;
         const forward = (sway + 1) / 2;
         interpolated.handScale =
-          (interpolated.handScale ?? 1) + 0.12 * forward;
+          (interpolated.handScale ?? 1) + 0.18 * forward;
         interpolated.handOffsetY =
           (interpolated.handOffsetY ?? 0) - 4 * forward;
-        interpolated.leftForearmAngle += 6 * sway;
-        interpolated.rightForearmAngle -= 6 * sway;
+        interpolated.leftForearmAngle += 10 * sway;
+        interpolated.rightForearmAngle -= 10 * sway;
         interpolated.leftArmAngle += 3 * sway;
         interpolated.rightArmAngle -= 3 * sway;
       }

@@ -36,7 +36,7 @@ const ManoIzquierda: FC<ManoIzquierdaProps> = ({
 
   // ✅ AGREGADO: isPointingUp a isOpen
   const isOpen =
-    pose === "abierta" || pose === "saludando" || isWaving || isThinking || isPointingUp;
+    pose === "abierta" || pose === "saludando" || isWaving || isThinking || isPointingUp || isExplaining;
 
   const getOpenHandTransform = () => {
     // Al bajar, la forma de saludo se mantiene hasta que el brazo casi reposa
@@ -109,7 +109,7 @@ const ManoIzquierda: FC<ManoIzquierdaProps> = ({
           ) : (
             // ✅ Mano normal o pensando
             <path
-              d={isThinking ? handThinkingPath : handOpenPath}
+              d={isThinking || isExplaining ? handThinkingPath : handOpenPath}
               fill="#C98765"
               stroke="#995E46"
               strokeWidth="1.3"
