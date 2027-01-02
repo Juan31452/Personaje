@@ -29,8 +29,13 @@ export const useMediaRecorder = ({
       audio: {
         echoCancellation: true,
         noiseSuppression: true,
+        autoGainControl: true,
+        channelCount: 1,
         sampleRate: 44100,
-      },
+        // Aislamiento de voz de Chrome: deja la voz y quita el ruido
+        // de fondo. Donde no exista, el navegador lo ignora.
+        voiceIsolation: true,
+      } as MediaTrackConstraints,
     });
 
     streamRef.current = stream;
