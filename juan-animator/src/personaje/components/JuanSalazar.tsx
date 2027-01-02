@@ -12,6 +12,7 @@ import {
   useArmGesture,
   useHeadTilt,
   useGesture,
+  useTorsoSway,
 } from "../hook";
 
 import type { HeadMovementName } from "../extras/headMovements";
@@ -113,7 +114,8 @@ const JuanSalazar: FC<JuanSalazarProps> = ({
   const effectiveRightHandAngle = rightHandAngle ?? gestureAngles.rightHandAngle;
   const effectiveHeadTilt = (headTilt ?? gestureAngles.headTilt) + headMovementFrame.rotation;
   // Extrae el valor del hook
-  const effectiveTorsoTilt = gestureAngles.torsoTilt ?? 0;
+  const torsoSway = useTorsoSway();
+  const effectiveTorsoTilt = (gestureAngles.torsoTilt ?? 0) + torsoSway;
 
   return (
     <svg
@@ -175,7 +177,6 @@ const JuanSalazar: FC<JuanSalazarProps> = ({
                 smileAmount={gestureAngles.smileAmount ?? 0}
                 mouthOpen={gestureAngles.mouthOpen ?? 0}
               />
-            </g>          
             </g>
 
         {/* BRAZO IZQUIERDO */}
@@ -219,6 +220,7 @@ const JuanSalazar: FC<JuanSalazarProps> = ({
             handOffsetX={-(gestureAngles.handOffsetX ?? 0)}
             handOffsetY={gestureAngles.handOffsetY ?? 0}
           />
+            </g>
         </g>
       </g>
     </svg>

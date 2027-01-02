@@ -1,0 +1,19 @@
+diff --git a/juan-animator/src/audio/hook/useMediaRecorder.ts b/juan-animator/src/audio/hook/useMediaRecorder.ts
+index d66525e..44b7986 100644
+--- a/juan-animator/src/audio/hook/useMediaRecorder.ts
++++ b/juan-animator/src/audio/hook/useMediaRecorder.ts
+@@ -29,8 +29,13 @@ export const useMediaRecorder = ({
+       audio: {
+         echoCancellation: true,
+         noiseSuppression: true,
++        autoGainControl: true,
++        channelCount: 1,
+         sampleRate: 44100,
+-      },
++        // Aislamiento de voz de Chrome: deja la voz y quita el ruido
++        // de fondo. Donde no exista, el navegador lo ignora.
++        voiceIsolation: true,
++      } as MediaTrackConstraints,
+     });
+ 
+     streamRef.current = stream;
