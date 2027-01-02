@@ -188,7 +188,7 @@ wavingRight: {
     mouthOpen: 1,             // Boca abierta al máximo
 },
 
-pointingUp: {
+pointingUp: {  // 👆 Señalar hacia arriba (dedo índice extendido)
   leftArmAngle: 35,
   rightArmAngle: 0,
   leftForearmAngle: 80,    // Antebrazo izquierdo levantado para señalar hacia arriba

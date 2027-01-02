@@ -125,10 +125,28 @@ export const useGesture = ({
         torsoTilt: lerp(start.torsoTilt ?? 0, target.torsoTilt ?? 0, easedProgress),
       };
 
+      // Al explicar, las manos no se quedan quietas: avanzan hacia la
+      // cámara y retroceden con naturalidad, alternando una y otra.
+      // El avance se nota en la escala de la mano (más grande = más cerca)
+      // y en un balanceo suave de antebrazos y brazos.
+      if (pose === "explaining") {
+        const cycle = (elapsed % 1800) / 1800;
+        const sway = Math.sin(cycle * Math.PI * 2) * progress;
+        const forward = (sway + 1) / 2;
+        interpolated.handScale =
+          (interpolated.handScale ?? 1) + 0.12 * forward;
+        interpolated.handOffsetY =
+          (interpolated.handOffsetY ?? 0) - 4 * forward;
+        interpolated.leftForearmAngle += 6 * sway;
+        interpolated.rightForearmAngle -= 6 * sway;
+        interpolated.leftArmAngle += 3 * sway;
+        interpolated.rightArmAngle -= 3 * sway;
+      }
+
       currentPoseRef.current = interpolated;
       setCurrentPose(interpolated);
 
-      if (progress < 1) {
+      if (progress < 1 || pose === "explaining") {
         animationRef.current = requestAnimationFrame(animate);
       }
     };

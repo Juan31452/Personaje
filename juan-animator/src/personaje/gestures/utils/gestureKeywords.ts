@@ -26,6 +26,15 @@ export const GESTURE_KEYWORDS = {
     ["sin", "dudas"],
   ],
 
+  // 👐 Explicar con las manos hacia adelante
+  explaining: [
+    ["es", "decir"],
+    ["o", "sea"],
+    ["en", "otras", "palabras"],
+    ["esto", "significa"],
+    ["te", "explico"],
+  ],
+
   // 🤨 Levantar las cejas
   raisedEyebrows: [
     ["increíble"],

@@ -4,6 +4,7 @@ import type { PoseName } from "../../extras/poses";
 import { detectGesture } from "../utils/detectGesture";
 import { detectGreeting } from "../utils/detectGreeting";
 import { detectPointing } from "../utils/detectPointing";
+import { detectExplaining } from "../utils/detectExplaining";
 import { detectArmsCrossed } from "../utils/detectArmsCrossed";
 import { detectRaisedEyebrows } from "../utils/detectRaisedEyebrows";
 
@@ -23,6 +24,15 @@ export const useAutomaticGesture = ({
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const greetingGesture = detectGreeting(dialogue, wordIndex);
+  const pointingGesture = detectPointing(dialogue, wordIndex);
+  const raisedEyebrowsGesture = detectRaisedEyebrows(dialogue, wordIndex);
+  const explainingGesture = detectExplaining(dialogue, wordIndex);
+  const [explainingActive, setExplainingActive] = useState(false);
+  const explainingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [pointingActive, setPointingActive] = useState(false);
+  const [eyebrowsActive, setEyebrowsActive] = useState(false);
+  const pointingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const eyebrowsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const armsCrossedGesture = detectArmsCrossed(dialogue, wordIndex);
   const [armsCrossedActive, setArmsCrossedActive] = useState(false);
   const armsCrossedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -47,6 +57,67 @@ export const useAutomaticGesture = ({
       }, 1500);
     }
   }, [dialogue, wordIndex, isTalking, armsCrossedGesture, armsCrossedActive]);
+
+  // Señalar y levantar las cejas son gestos de una o dos palabras:
+  // sin mantenerlos un segundo extra, el brazo no llega a verse.
+  useEffect(() => {
+    if (!isTalking) {
+      if (pointingTimerRef.current) clearTimeout(pointingTimerRef.current);
+      pointingTimerRef.current = null;
+      setPointingActive(false);
+      return;
+    }
+    if (pointingGesture) {
+      if (pointingTimerRef.current) clearTimeout(pointingTimerRef.current);
+      pointingTimerRef.current = null;
+      setPointingActive(true);
+    } else if (pointingActive && !pointingTimerRef.current) {
+      pointingTimerRef.current = setTimeout(() => {
+        setPointingActive(false);
+        pointingTimerRef.current = null;
+      }, 1000);
+    }
+  }, [dialogue, wordIndex, isTalking, pointingGesture, pointingActive]);
+
+  useEffect(() => {
+    if (!isTalking) {
+      if (eyebrowsTimerRef.current) clearTimeout(eyebrowsTimerRef.current);
+      eyebrowsTimerRef.current = null;
+      setEyebrowsActive(false);
+      return;
+    }
+    if (raisedEyebrowsGesture) {
+      if (eyebrowsTimerRef.current) clearTimeout(eyebrowsTimerRef.current);
+      eyebrowsTimerRef.current = null;
+      setEyebrowsActive(true);
+    } else if (eyebrowsActive && !eyebrowsTimerRef.current) {
+      eyebrowsTimerRef.current = setTimeout(() => {
+        setEyebrowsActive(false);
+        eyebrowsTimerRef.current = null;
+      }, 1000);
+    }
+  }, [dialogue, wordIndex, isTalking, raisedEyebrowsGesture, eyebrowsActive]);
+
+  // Explicar necesita tiempo para que las manos avancen y retrocedan:
+  // la pose se mantiene 2 s después de la frase que la dispara.
+  useEffect(() => {
+    if (!isTalking) {
+      if (explainingTimerRef.current) clearTimeout(explainingTimerRef.current);
+      explainingTimerRef.current = null;
+      setExplainingActive(false);
+      return;
+    }
+    if (explainingGesture) {
+      if (explainingTimerRef.current) clearTimeout(explainingTimerRef.current);
+      explainingTimerRef.current = null;
+      setExplainingActive(true);
+    } else if (explainingActive && !explainingTimerRef.current) {
+      explainingTimerRef.current = setTimeout(() => {
+        setExplainingActive(false);
+        explainingTimerRef.current = null;
+      }, 2000);
+    }
+  }, [dialogue, wordIndex, isTalking, explainingGesture, explainingActive]);
 
   useEffect(() => {
     if (!isTalking) {
@@ -89,16 +160,16 @@ export const useAutomaticGesture = ({
     const detectedGesture = detectGesture(dialogue, wordIndex);
     if (detectedGesture) return detectedGesture;
 
-    const pointingGesture = detectPointing(dialogue, wordIndex);
-    if (pointingGesture) return pointingGesture;
+    if (pointingActive) return "pointing";
+
+    if (explainingActive) return "explaining";
 
     if (armsCrossedActive) return "armsCrossed";
 
-    const raisedEyebrowsGesture = detectRaisedEyebrows(dialogue, wordIndex);
-if (raisedEyebrowsGesture) return raisedEyebrowsGesture;
+    if (eyebrowsActive) return "raisedEyebrows";
 
     if (greetingActive) return "wavingLeft";
 
     return "idle";
-  }, [dialogue, wordIndex, isTalking, greetingActive, armsCrossedActive]);
+  }, [dialogue, wordIndex, isTalking, greetingActive, armsCrossedActive, pointingActive, eyebrowsActive, explainingActive]);
 };
